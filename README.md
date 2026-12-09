@@ -121,4 +121,8 @@ Everything in this repository was written during the build window (from 9 Decemb
 
 X: [@rupeshk_kr](https://x.com/rupeshk_kr)
 
+## Build in public
+
+- Dec 9, 2026: [SOL/USDC shows 60% fee APR, but the range lost $46 to just holding](https://x.com/rupeshk_kr/status/2130602837969146292)
+
 Data provided by [CoinGecko](https://www.coingecko.com/en/api?utm_source=rangewise&utm_medium=referral). Not financial advice.
