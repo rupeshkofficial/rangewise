@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { COINGECKO_URL } from "@/components/Attribution";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
@@ -34,8 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-line">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-ink-3">
               <span>
-                Market data by{" "}
-                <a href="https://www.coingecko.com/en/api" className="text-ink-2 underline" target="_blank" rel="noreferrer">
+                Data provided by{" "}
+                <a href={COINGECKO_URL} className="text-ink-2 underline" target="_blank" rel="noreferrer">
                   CoinGecko
                 </a>
                 . Pool state read from Solana mainnet. Simulations, not financial advice.

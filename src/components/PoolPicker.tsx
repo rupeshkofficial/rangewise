@@ -1,5 +1,6 @@
 "use client";
 
+import { CoinGeckoLink } from "./Attribution";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -113,7 +114,7 @@ export default function PoolPicker() {
         </table>
       </div>
       <p className="border-t border-line px-4 py-2.5 text-xs text-ink-3">
-        Pool list, liquidity and volume from CoinGecko on-chain data.
+        Data provided by <CoinGeckoLink />: pool list, liquidity and 24h volume.
       </p>
     </section>
   );

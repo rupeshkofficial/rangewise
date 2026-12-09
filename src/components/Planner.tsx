@@ -16,6 +16,7 @@ import { pct, price as fmtPrice, usd } from "@/lib/format";
 import { riskFlags } from "@/lib/risk";
 import type { PoolBundle } from "@/lib/types";
 import { LiquidityDepthChart, PriceRangeChart, RollingChart, ValueChart } from "./Charts";
+import { Source } from "./Attribution";
 import ComparePools from "./ComparePools";
 import OpenPosition from "./OpenPosition";
 import RiskPanel from "./RiskPanel";
@@ -141,10 +142,13 @@ export default function Planner() {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <HeaderStat k="Price now (on-chain)" v={`${fmtPrice(nowPrice)} ${b.tokenB.symbol}`} />
-          <HeaderStat k="Liquidity" v={usd(b.tvlUsd, { compact: true })} />
-          <HeaderStat k="24h volume" v={usd(b.volume24hUsd, { compact: true })} />
+        <div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <HeaderStat k="Price now (on-chain)" v={`${fmtPrice(nowPrice)} ${b.tokenB.symbol}`} />
+            <HeaderStat k="Liquidity" v={usd(b.tvlUsd, { compact: true })} />
+            <HeaderStat k="24h volume" v={usd(b.volume24hUsd, { compact: true })} />
+          </div>
+          <Source what="Liquidity and volume by" extra="; price read from Solana" className="mt-1 sm:text-right" />
         </div>
       </div>
 
@@ -219,7 +223,12 @@ export default function Planner() {
 
         {/* Results, in reading order: answer → evidence → pool → action → proof */}
         <div className="min-w-0 space-y-12">
-          <Section id="summary" title="Summary" hint={`${usd(deposit)} in ${pct(lo, 1)} / ${pct(hi, 1, true)}, held ${holdDays} days`}>
+          <Section
+            id="summary"
+            title="Summary"
+            hint={`${usd(deposit)} in ${pct(lo, 1)} / ${pct(hi, 1, true)}, held ${holdDays} days`}
+            source={<Source what="Hourly prices, volume and token security data provided by" extra=". Liquidity and fee tier read from the Whirlpool on Solana." />}
+          >
             <VerdictBanner verdict={verdict.verdict} headline={verdict.headline} />
             {result && (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -239,7 +248,12 @@ export default function Planner() {
           </Section>
 
           {result && (
-            <Section id="replay" title="Replay" hint={`Opened ${effectiveWindow} days ago at ${fmtPrice(result.entryPrice)} ${b.tokenB.symbol}`}>
+            <Section
+              id="replay"
+              title="Replay"
+              hint={`Opened ${effectiveWindow} days ago at ${fmtPrice(result.entryPrice)} ${b.tokenB.symbol}`}
+              source={<Source what="Hourly price and volume data provided by" />}
+            >
               <Card
                 title="Price against your range"
                 subtitle={`${b.tokenB.symbol} per ${b.tokenA.symbol}, hourly. Shaded band: your range around the entry price.`}
@@ -256,7 +270,7 @@ export default function Planner() {
           )}
 
           {rolling && (
-            <Section id="history" title="Track record" hint="Was the last week just luck?">
+            <Section id="history" title="Track record" hint="Was the last week just luck?" source={<Source what="Hourly price and volume data provided by" />}>
               <Card
                 title={`Every ${holdDays}-day window in the data`}
                 subtitle={`The same range opened on each of ${rolling.windows} past days and held ${holdDays} days. Beat holding in ${pct(rolling.beatHodlPct, 0)}; median ${pct(rolling.medianNetVsHodlPct, 2, true)}, worst ${pct(rolling.worstNetVsHodlPct, 2, true)}.`}
@@ -266,7 +280,12 @@ export default function Planner() {
             </Section>
           )}
 
-          <Section id="pool" title="Pool" hint="Who you share fees with">
+          <Section
+            id="pool"
+            title="Pool"
+            hint="Who you share fees with"
+            source={<Source what="Liquidity curve read from Solana. Pool list, liquidity and candles for the comparison provided by" />}
+          >
             <Card
               title="Where the liquidity sits now"
               subtitle="Active liquidity read from every tick of this Whirlpool on Solana. Your share of fees depends on how much liquidity competes with you inside your range."
@@ -344,7 +363,19 @@ function SectionNav() {
   );
 }
 
-function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  hint,
+  source,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint?: string;
+  source?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <section id={id} className="scroll-mt-20 space-y-4" aria-labelledby={`${id}-h`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
@@ -352,6 +383,7 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
         {hint && <span className="tabular text-xs text-ink-3">{hint}</span>}
       </div>
       {children}
+      {source}
     </section>
   );
 }

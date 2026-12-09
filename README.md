@@ -43,7 +43,7 @@ CoinGecko data drives every number on the page. All calls are server-side with a
 | `GET /onchain/networks/solana/tokens/{mint}/pools` | Every pool for the same pair across Solana DEXes, for the comparison table |
 | `GET /onchain/networks/solana/tokens/{mint}/info` | Token risk: trust score, holder concentration, mint and freeze authority, honeypot flag |
 
-Volatility from the candles sizes the suggested ranges. Hourly volume times your liquidity share is the fee model. The rolling replay opens the same range on every past day in the CoinGecko history. CoinGecko is credited wherever its data appears.
+Volatility from the candles sizes the suggested ranges. Hourly volume times your liquidity share is the fee model. The rolling replay opens the same range on every past day in the CoinGecko history. CoinGecko is credited right below every section that shows its data, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
@@ -121,4 +121,4 @@ Everything in this repository was written during the build window (from 9 Decemb
 
 X: [@rupeshk_kr](https://x.com/rupeshk_kr)
 
-Market data by [CoinGecko](https://www.coingecko.com/en/api). Not financial advice.
+Data provided by [CoinGecko](https://www.coingecko.com/en/api?utm_source=rangewise&utm_medium=referral). Not financial advice.
