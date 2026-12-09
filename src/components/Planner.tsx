@@ -126,7 +126,7 @@ export default function Planner() {
   const lpFeePct = b.chain.feeRate * 100;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-8">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -134,23 +134,25 @@ export default function Planner() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{pair}</h1>
             <p className="text-sm text-ink-2">
-              Orca Whirlpool · {pct(lpFeePct, lpFeePct < 0.1 ? 2 : 2)} fee tier ·{" "}
+              Orca Whirlpool · {pct(lpFeePct, 2)} fee tier ·{" "}
               <a className="underline decoration-ink-3" href={`https://solscan.io/account/${b.address}`} target="_blank" rel="noreferrer">
                 {b.address.slice(0, 4)}…{b.address.slice(-4)}
               </a>
             </p>
           </div>
         </div>
-        <div className="flex gap-6 text-sm">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <HeaderStat k="Price now (on-chain)" v={`${fmtPrice(nowPrice)} ${b.tokenB.symbol}`} />
           <HeaderStat k="Liquidity" v={usd(b.tvlUsd, { compact: true })} />
           <HeaderStat k="24h volume" v={usd(b.volume24hUsd, { compact: true })} />
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
-        {/* Controls */}
-        <aside className="space-y-4">
+      <SectionNav />
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[320px_1fr]">
+        {/* Controls stay in view while the results scroll past. */}
+        <aside className="space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
           <Card title="Your position">
             <label className="block text-xs text-ink-2" htmlFor="deposit">Deposit (USD)</label>
             <input
@@ -163,7 +165,7 @@ export default function Planner() {
               className="tabular mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 outline-none focus:border-accent"
             />
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-2 gap-3">
               <PctInput label="Lower bound" value={lo} onChange={(v) => { setLowerPct(Math.min(v, -0.1)); setUpperPct(hi); }} min={-95} max={-0.1} />
               <PctInput label="Upper bound" value={hi} onChange={(v) => { setUpperPct(Math.max(v, 0.1)); setLowerPct(lo); }} min={0.1} max={500} />
             </div>
@@ -171,7 +173,7 @@ export default function Planner() {
               Opened now: {fmtPrice(nowPrice * (1 + lo / 100))} – {fmtPrice(nowPrice * (1 + hi / 100))} {b.tokenB.symbol} per {b.tokenA.symbol}
             </p>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <span className="text-xs text-ink-2">How long you&apos;d hold it</span>
               <Segmented options={HOLD_OPTIONS.filter((d) => d <= prepared.availableDays - 3)} value={holdDays} onChange={setHoldDays} suffix="d" />
             </div>
@@ -185,7 +187,9 @@ export default function Planner() {
                   <button
                     key={s.key}
                     onClick={() => { setLowerPct(s.lowerPct); setUpperPct(s.upperPct); }}
-                    className={`w-full rounded-xl border p-3 text-left transition ${active ? "border-accent bg-accent/10" : "border-line hover:bg-surface-2"}`}
+                    aria-pressed={active}
+                    title={s.description}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition ${active ? "border-accent bg-accent/10" : "border-line hover:bg-surface-2"}`}
                   >
                     <div className="flex items-baseline justify-between">
                       <span className="font-medium">{s.label}</span>
@@ -198,81 +202,157 @@ export default function Planner() {
                         <span title="Median time in range">In range <b className="font-medium text-ink">{pct(s.stats.medianTimeInRangePct, 0)}</b></span>
                       </div>
                     )}
-                    <p className="mt-1 text-xs text-ink-3">{s.description}</p>
+                    {active && <p className="mt-1 text-xs text-ink-3">{s.description}</p>}
                   </button>
                 );
               })}
             </div>
           </Card>
+
+          <a
+            href="#open"
+            className="flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:brightness-110"
+          >
+            Open this range on Orca <span aria-hidden>↓</span>
+          </a>
         </aside>
 
-        {/* Results */}
-        <section className="min-w-0 space-y-4">
-          <VerdictBanner verdict={verdict.verdict} headline={verdict.headline} />
+        {/* Results, in reading order: answer → evidence → pool → action → proof */}
+        <div className="min-w-0 space-y-12">
+          <Section id="summary" title="Summary" hint={`${usd(deposit)} in ${pct(lo, 1)} / ${pct(hi, 1, true)}, held ${holdDays} days`}>
+            <VerdictBanner verdict={verdict.verdict} headline={verdict.headline} />
+            {result && (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                <Stat label="Fees earned" value={usd(result.feesUsd)} sub={`${pct(result.feeAprPct, 0)} APR`} />
+                <Stat label="Impermanent loss" value={usd(result.ilUsd, { sign: true })} sub={`${pct(result.ilPct, 2, true)} vs holding`} />
+                <Stat
+                  label="LP vs just holding"
+                  value={usd(result.netVsHodlUsd, { sign: true })}
+                  sub={result.netVsHodlUsd >= 0 ? "▲ fees beat the loss" : "▼ loss beat the fees"}
+                  emphasis
+                />
+                <Stat label="Time in range" value={pct(result.timeInRangePct, 0)} sub={`longest gap ${(result.longestOutOfRangeHours / 24).toFixed(1)}d`} />
+              </div>
+            )}
+            <p className="text-xs text-ink-3">Figures above replay the last {effectiveWindow} days. The charts below show how they happened.</p>
+            <RiskPanel flags={flags} />
+          </Section>
 
           {result && (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat label="Fees earned" value={usd(result.feesUsd)} sub={`${pct(result.feeAprPct, 0)} APR`} />
-              <Stat label="Impermanent loss" value={usd(result.ilUsd, { sign: true })} sub={`${pct(result.ilPct, 2, true)} vs holding`} />
-              <Stat
-                label="LP vs just holding"
-                value={usd(result.netVsHodlUsd, { sign: true })}
-                sub={result.netVsHodlUsd >= 0 ? "▲ fees beat the loss" : "▼ loss beat the fees"}
-                emphasis
-              />
-              <Stat label="Time in range" value={pct(result.timeInRangePct, 0)} sub={`longest gap ${(result.longestOutOfRangeHours / 24).toFixed(1)}d`} />
-            </div>
-          )}
-
-          {result && (
-            <Card
-              title={`If you had opened it ${effectiveWindow} days ago`}
-              subtitle={`${b.tokenB.symbol} per ${b.tokenA.symbol}, hourly. Shaded band: your range around the entry price of ${fmtPrice(result.entryPrice)}. The cards above are this replay.`}
-            >
-              <PriceRangeChart series={result.series} quoteSymbol={b.tokenB.symbol} />
-            </Card>
-          )}
-
-          {result && (
-            <Card
-              title={`${usd(deposit)} deposited: LP vs holding`}
-              subtitle={`Ends at ${usd(result.positionUsd + result.feesUsd)} as an LP vs ${usd(result.hodlUsd)} just holding the same tokens. P&L vs deposit: ${pct(result.pnlPct, 1, true)}.`}
-            >
-              <ValueChart series={result.series} />
-            </Card>
+            <Section id="replay" title="Replay" hint={`Opened ${effectiveWindow} days ago at ${fmtPrice(result.entryPrice)} ${b.tokenB.symbol}`}>
+              <Card
+                title="Price against your range"
+                subtitle={`${b.tokenB.symbol} per ${b.tokenA.symbol}, hourly. Shaded band: your range around the entry price.`}
+              >
+                <PriceRangeChart series={result.series} quoteSymbol={b.tokenB.symbol} />
+              </Card>
+              <Card
+                title={`${usd(deposit)} deposited: LP vs holding`}
+                subtitle={`Ends at ${usd(result.positionUsd + result.feesUsd)} as an LP vs ${usd(result.hodlUsd)} just holding the same tokens. P&L vs deposit: ${pct(result.pnlPct, 1, true)}.`}
+              >
+                <ValueChart series={result.series} />
+              </Card>
+            </Section>
           )}
 
           {rolling && (
-            <Card
-              title={`Every ${holdDays}-day window in the data`}
-              subtitle={`The same range opened on each of ${rolling.windows} past days and held ${holdDays} days. Beat holding in ${pct(rolling.beatHodlPct, 0)}; median ${pct(rolling.medianNetVsHodlPct, 2, true)}, worst ${pct(rolling.worstNetVsHodlPct, 2, true)}.`}
-            >
-              <RollingChart results={rolling.results} holdDays={holdDays} />
-            </Card>
+            <Section id="history" title="Track record" hint="Was the last week just luck?">
+              <Card
+                title={`Every ${holdDays}-day window in the data`}
+                subtitle={`The same range opened on each of ${rolling.windows} past days and held ${holdDays} days. Beat holding in ${pct(rolling.beatHodlPct, 0)}; median ${pct(rolling.medianNetVsHodlPct, 2, true)}, worst ${pct(rolling.worstNetVsHodlPct, 2, true)}.`}
+              >
+                <RollingChart results={rolling.results} holdDays={holdDays} />
+              </Card>
+            </Section>
           )}
 
-          <RiskPanel flags={flags} />
+          <Section id="pool" title="Pool" hint="Who you share fees with">
+            <Card
+              title="Where the liquidity sits now"
+              subtitle="Active liquidity read from every tick of this Whirlpool on Solana. Your share of fees depends on how much liquidity competes with you inside your range."
+            >
+              <LiquidityDepthChart
+                segments={b.segments}
+                current={nowPrice}
+                lower={nowPrice * (1 + lo / 100)}
+                upper={nowPrice * (1 + hi / 100)}
+              />
+            </Card>
+            <ComparePools bundle={b} strategy={strategy} windowDays={effectiveWindow} holdDays={holdDays} />
+          </Section>
 
-          <Card
-            title="Where the liquidity sits now"
-            subtitle="Active liquidity read from every tick of this Whirlpool on Solana. Your share of fees depends on how much liquidity competes with you inside your range."
-          >
-            <LiquidityDepthChart
-              segments={b.segments}
-              current={nowPrice}
-              lower={nowPrice * (1 + lo / 100)}
-              upper={nowPrice * (1 + hi / 100)}
-            />
-          </Card>
+          <Section id="open" title="Open" hint="One transaction from your wallet">
+            <OpenPosition bundle={b} lowerPct={lo} upperPct={hi} depositUsd={deposit} />
+          </Section>
 
-          <ComparePools bundle={b} strategy={strategy} windowDays={effectiveWindow} holdDays={holdDays} />
-
-          <OpenPosition bundle={b} lowerPct={lo} upperPct={hi} depositUsd={deposit} />
-
-          <VerificationPanel bundle={b} gapHours={prepared.gapHours} result={result} />
-        </section>
+          <Section id="checks" title="Checks" hint="Are the numbers right?">
+            <VerificationPanel bundle={b} gapHours={prepared.gapHours} result={result} />
+          </Section>
+        </div>
       </div>
     </div>
+  );
+}
+
+const SECTIONS = [
+  { id: "summary", label: "Summary" },
+  { id: "replay", label: "Replay" },
+  { id: "history", label: "Track record" },
+  { id: "pool", label: "Pool" },
+  { id: "open", label: "Open" },
+  { id: "checks", label: "Checks" },
+];
+
+/** Sticky in-page navigation that highlights the section being read. */
+function SectionNav() {
+  const [active, setActive] = useState("summary");
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit) setActive(hit.target.id);
+      },
+      { rootMargin: "-80px 0px -60% 0px" },
+    );
+    SECTIONS.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <nav
+      aria-label="Planner sections"
+      className="sticky top-0 z-20 -mx-4 mt-6 border-b border-line bg-bg/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/70"
+    >
+      <ul className="flex gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">
+        {SECTIONS.map((s) => (
+          <li key={s.id}>
+            <a
+              href={`#${s.id}`}
+              aria-current={active === s.id ? "true" : undefined}
+              className={`block whitespace-nowrap rounded-lg px-3 py-1.5 transition ${
+                active === s.id ? "bg-surface-2 text-ink" : "text-ink-2 hover:text-ink"
+              }`}
+            >
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-20 space-y-4" aria-labelledby={`${id}-h`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
+        <h2 id={`${id}-h`} className="text-lg font-semibold tracking-tight">{title}</h2>
+        {hint && <span className="tabular text-xs text-ink-3">{hint}</span>}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -294,7 +374,7 @@ function LoadingState() {
 export function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-line bg-surface-1 p-4">
-      <h2 className="font-medium">{title}</h2>
+      <h3 className="font-medium">{title}</h3>
       {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-ink-2">{subtitle}</p>}
       <div className="mt-3">{children}</div>
     </div>

@@ -24,8 +24,8 @@ export default function VerificationPanel({ bundle: b, gapHours, result }: { bun
   const coverB = v.vaultB > 0 ? v.mapAmountB / v.vaultB : 0;
   const lpFee = b.chain.feeRate * (1 - b.chain.protocolFeeRate);
   return (
-    <div id="numbers" className="rounded-2xl border border-line bg-surface-1 p-4">
-      <h2 className="font-medium">Are the numbers right?</h2>
+    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+      <h3 className="font-medium">Are the numbers right?</h3>
       <p className="mt-0.5 text-xs text-ink-2">
         Every input is cross-checked between CoinGecko and Solana before the replay runs. Read on {dateTime(b.fetchedAt / 1000)}.
       </p>

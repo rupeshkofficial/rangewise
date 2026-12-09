@@ -138,10 +138,10 @@ export default function OpenPosition({
   const busy = status.kind === "building" || status.kind === "signing" || status.kind === "confirming";
 
   return (
-    <div id="open" className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="rounded-2xl border border-line bg-surface-1 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-medium">Open this range on Orca</h2>
+          <h3 className="font-medium">Open this range on Orca</h3>
           <p className="mt-0.5 text-xs text-ink-2">
             At today&apos;s on-chain price ({fmtPrice(p)} {b.tokenB.symbol}), a {usd(depositUsd)} position from {fmtPrice(lower)} to{" "}
             {fmtPrice(upper)} needs:

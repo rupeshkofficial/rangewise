@@ -33,6 +33,7 @@ export default function ComparePools({
 }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showOthers, setShowOthers] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,9 +91,14 @@ export default function ComparePools({
     null,
   );
 
+  // Orca pools are replayed; pools on other DEXes are context only, so they stay folded away.
+  const orcaRows = computed.filter((c) => c.pool.simulatable || c.pool.address === bundle.address);
+  const otherRows = computed.filter((c) => !c.pool.simulatable && c.pool.address !== bundle.address);
+  const visible = showOthers ? [...orcaRows, ...otherRows] : orcaRows;
+
   return (
     <div className="rounded-2xl border border-line bg-surface-1 p-4">
-      <h2 className="font-medium">Same pair, other pools</h2>
+      <h3 className="font-medium">Same pair, other pools</h3>
       <p className="mt-0.5 text-xs text-ink-2">
         Your exact range and deposit replayed on every Orca Whirlpool for {bundle.tokenA.symbol}/{bundle.tokenB.symbol}. Pools on other
         DEXes are listed from CoinGecko for context.
@@ -116,7 +122,7 @@ export default function ComparePools({
               </tr>
             </thead>
             <tbody>
-              {computed.map((c) => {
+              {visible.map((c) => {
                 const isCurrent = c.pool.address === bundle.address;
                 const isBest = best && c.pool.address === best.pool.address && simulated.length > 1;
                 return (
@@ -145,6 +151,17 @@ export default function ComparePools({
               })}
             </tbody>
           </table>
+          {orcaRows.length === 1 && (
+            <p className="mt-2 text-xs text-ink-3">This is the only Orca Whirlpool CoinGecko lists for this pair.</p>
+          )}
+          {otherRows.length > 0 && (
+            <button
+              onClick={() => setShowOthers((v) => !v)}
+              className="mt-3 text-xs text-ink-2 underline decoration-ink-3 underline-offset-2 hover:text-ink"
+            >
+              {showOthers ? "Hide pools on other DEXes" : `Show ${otherRows.length} pools on other DEXes (liquidity only, not simulated)`}
+            </button>
+          )}
         </div>
       )}
     </div>
