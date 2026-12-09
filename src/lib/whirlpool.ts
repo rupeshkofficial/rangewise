@@ -11,9 +11,20 @@ const WHIRLPOOL_SIZE = 653;
 /** Tick arrays loaded on each side of the current one (getMultipleAccounts allows 100). */
 const ARRAYS_EACH_SIDE = 15;
 
-export function getRpcUrl(): string {
+export type Cluster = "mainnet" | "devnet";
+
+export function getRpcUrl(cluster: Cluster = "mainnet"): string {
+  if (cluster === "devnet") return process.env.SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com";
   return process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 }
+
+export function parseCluster(v: unknown): Cluster | null {
+  if (v == null || v === "" || v === "mainnet") return "mainnet";
+  return v === "devnet" ? "devnet" : null;
+}
+
+/** Orca's devnet SOL/devUSDC Whirlpool, used for free test transactions. */
+export const DEVNET_TEST_POOL = "3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt";
 
 export function getConnection(): Connection {
   return new Connection(getRpcUrl(), "confirmed");

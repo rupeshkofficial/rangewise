@@ -27,6 +27,7 @@ async function main() {
   const owner = process.argv[2] ?? (await findFundedWallet(conn));
   console.log("simulating for", owner);
   const tx = await buildOpenPositionTx({
+    cluster: "mainnet",
     pool: POOL,
     owner,
     tokenMaxA: String(0.05 * 1e9), // 0.05 SOL

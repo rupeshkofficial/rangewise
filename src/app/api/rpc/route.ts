@@ -1,4 +1,4 @@
-import { getRpcUrl } from "@/lib/whirlpool";
+import { getRpcUrl, parseCluster } from "@/lib/whirlpool";
 
 // Browser -> server -> Solana RPC. Keeps the RPC key off the client and only
 // forwards the methods a wallet flow needs.
@@ -27,6 +27,9 @@ const ALLOWED = new Set([
 type RpcCall = { method?: string; id?: unknown };
 
 export async function POST(req: Request) {
+  // ?cluster=devnet routes to devnet for the free test flow; default is mainnet.
+  const cluster = parseCluster(new URL(req.url).searchParams.get("cluster"));
+  if (!cluster) return Response.json({ error: "Unknown cluster" }, { status: 400 });
   let body: RpcCall | RpcCall[];
   try {
     body = await req.json();
@@ -42,7 +45,7 @@ export async function POST(req: Request) {
       { status: 200 },
     );
   }
-  const res = await fetch(getRpcUrl(), {
+  const res = await fetch(getRpcUrl(cluster), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

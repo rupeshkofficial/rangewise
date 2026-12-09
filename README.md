@@ -51,6 +51,7 @@ Volatility from the candles sizes the suggested ranges. Hourly volume times your
 - **Full liquidity curve.** It loads every tick array the pool owns (`getProgramAccounts`, both the fixed and the newer dynamic layouts) and rebuilds active liquidity at every price. Your fee share in each hour is `L / (L + pool liquidity)`.
 - **Verification against the chain.** It turns that curve back into token amounts and compares them with the pool's vault balances, and checks the latest CoinGecko price against the on-chain `sqrtPrice`. Both results appear on the page under **Are the numbers right?**
 - **Wallet and transaction.** Connect Phantom, Solflare or Backpack and open the planned range on Orca in one transaction. It is built with Orca's official `@orca-so/whirlpools` SDK and mints a position NFT and deposits both tokens. Browser RPC calls go through an allowlisted server proxy, so the RPC key stays private.
+- **Free devnet test.** A **Devnet test** switch opens the same percentage range on Orca's devnet SOL/devUSDC Whirlpool with free faucet SOL. If the wallet has no devUSDC, a first step swaps a little devnet SOL for it on that pool (Orca SDK `swapInstructions`). Both transactions are real, signed and confirmed on devnet, so anyone can try the full flow without risking money.
 
 ## Are the numbers right?
 
@@ -62,6 +63,7 @@ The Trading track asks whether the numbers are right and whether the risk is han
 | Rebuilt liquidity curve vs vault balances | 98.8% of SOL, 88% of USDC (the gap is uncollected LP fees held in the vault) |
 | Liquidity at the ends of the tick range | exactly 0, as expected |
 | Open-position transaction | simulated on mainnet: position created with the requested ticks and non-zero liquidity |
+| Devnet test flow | swap and open-position simulated on devnet: position liquidity 232,781,403 at the planned ticks |
 
 Assumptions are listed on the page and in [/methodology](src/app/methodology/page.tsx). The main one: past liquidity isn't stored on-chain, so the replay assumes LPs kept today's liquidity shape *relative to the market price*. Results are simulations of past data, not financial advice.
 
@@ -71,6 +73,7 @@ You can re-run the checks yourself:
 npx tsx --env-file=.env.local --conditions=react-server scripts/verify-pool.ts <whirlpool>      # liquidity curve vs vaults
 npx tsx --env-file=.env.local --conditions=react-server scripts/check-backtest.ts <whirlpool>   # replay sanity numbers
 npx tsx --env-file=.env.local --conditions=react-server scripts/simulate-open.ts <funded wallet> # open-position tx on mainnet, unsigned simulation
+npx tsx --conditions=react-server scripts/simulate-devnet.ts [devnet wallet]                     # devnet swap + open-position, unsigned simulation
 ```
 
 ## Run it locally
@@ -100,7 +103,9 @@ src/
     api/pools                 CoinGecko pool list and search
     api/pool/[address]        one bundle: candles + chain state + liquidity curve + checks + token risk
     api/pair                  all pools for the pair (CoinGecko) flagged if simulatable (chain)
-    api/open-position         builds the Orca open-position transaction for the user's wallet
+    api/open-position         builds the Orca open-position transaction for the user's wallet (mainnet or devnet)
+    api/swap                  devnet test only: swap devnet SOL for devUSDC on Orca
+    api/devnet-pool           live state of the devnet test pool
     api/rpc                   allowlisted RPC proxy for the browser wallet flow
   lib/
     coingecko.ts              CoinGecko client (server-only, cached)
