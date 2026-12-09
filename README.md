@@ -78,7 +78,7 @@ npx tsx --env-file=.env.local --conditions=react-server scripts/simulate-open.ts
 Requirements: Node.js 20 or newer, a CoinGecko API key (Analyst plan or higher, because on-chain endpoints are used) and a Solana mainnet RPC URL that allows `getProgramAccounts` (a free Helius key works).
 
 ```bash
-git clone https://github.com/YOUR-USER/rangewise.git
+git clone https://github.com/rupeshkofficial/rangewise.git
 cd rangewise
 npm install
 cp .env.example .env.local   # then fill in COINGECKO_API_KEY and SOLANA_RPC_URL

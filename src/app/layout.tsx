@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </a>
                 . Pool state read from Solana mainnet. Simulations, not financial advice.
               </span>
-              <a href="https://github.com/" className="hover:text-ink-2" target="_blank" rel="noreferrer" id="repo-link">
+              <a href="https://github.com/rupeshkofficial/rangewise" className="hover:text-ink-2" target="_blank" rel="noreferrer">
                 Source on GitHub
               </a>
             </div>
