@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RangeWise
 
-## Getting Started
+**Know what an Orca LP range would have earned and lost before you deposit.**
 
-First, run the development server:
+RangeWise is an LP range planner for Orca Whirlpools on Solana. Pick a pool, a deposit and a price range. RangeWise replays real hourly CoinGecko pool data against the liquidity it reads from the Solana chain, and shows:
+
+- **fees** that range would have earned, using your actual share of the pool's on-chain liquidity
+- **impermanent loss** against simply holding the same tokens
+- **time out of range**, and the longest stretch earning nothing
+- **every past week** the same range could have been opened, and how often it beat holding
+- a plain **verdict** and **risk flags**: APR traps, thin pools, patchy trading, risky tokens
+
+It suggests tight, balanced and wide ranges sized to the pool's real volatility, compares the same range across every Orca pool for the pair, and opens the position from your wallet in one transaction.
+
+> Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
+> Live app: **https://YOUR-DEPLOYMENT.vercel.app** · Demo video: **https://YOUR-VIDEO-LINK**
+
+![Planner for SOL/USDC](docs/planner.png)
+
+## Who it's for
+
+New and part-time liquidity providers who see "136% APR" on a pool page and deposit without knowing that a narrow range on a volatile pair often loses more to price moves than it earns in fees. RangeWise answers the question they should ask first: *in the last few weeks, would this exact range have beaten just holding, and how often?*
+
+## Screenshots
+
+| Pick a pool | Replay, verdict and risk |
+| --- | --- |
+| ![Home](docs/home.png) | ![BONK/SOL planner](docs/bonk.png) |
+
+Full-page captures: [SOL/USDC](docs/planner-full.png) · [BONK/SOL](docs/bonk-full.png)
+
+## How the CoinGecko API is used
+
+CoinGecko data drives every number on the page. All calls are server-side with an in-memory cache; the key never reaches the browser.
+
+| Endpoint | Used for |
+| --- | --- |
+| `GET /onchain/networks/solana/dexes/orca/pools` | Top Orca pools by 24h volume on the home page |
+| `GET /onchain/search/pools?network=solana` | Search by token symbol, name or address |
+| `GET /onchain/networks/solana/pools/{pool}` | Pool name, token metadata, liquidity (TVL), 24h volume, creation date |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?currency=token&token={mintA}` | 1,000 hourly candles priced in the pool's own orientation: the price path the replay runs on |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?currency=usd&token={mintA}` | Hourly USD volume (fee income) and USD prices (position and holding values) |
+| `GET /onchain/networks/solana/tokens/{mint}/pools` | Every pool for the same pair across Solana DEXes, for the comparison table |
+| `GET /onchain/networks/solana/tokens/{mint}/info` | Token risk: trust score, holder concentration, mint and freeze authority, honeypot flag |
+
+Volatility from the candles sizes the suggested ranges. Hourly volume times your liquidity share is the fee model. The rolling replay opens the same range on every past day in the CoinGecko history. CoinGecko is credited wherever its data appears.
+
+## How Solana is used
+
+- **On-chain pool state.** The app reads the Orca Whirlpool account directly: fee rate, protocol fee share, tick spacing, current `sqrtPrice` and active liquidity. CoinGecko does not publish the fee tier, so the fee model depends on this read.
+- **Full liquidity curve.** It loads every tick array the pool owns (`getProgramAccounts`, both the fixed and the newer dynamic layouts) and rebuilds active liquidity at every price. Your fee share in each hour is `L / (L + pool liquidity)`.
+- **Verification against the chain.** It turns that curve back into token amounts and compares them with the pool's vault balances, and checks the latest CoinGecko price against the on-chain `sqrtPrice`. Both results appear on the page under **Are the numbers right?**
+- **Wallet and transaction.** Connect Phantom, Solflare or Backpack and open the planned range on Orca in one transaction. It is built with Orca's official `@orca-so/whirlpools` SDK and mints a position NFT and deposits both tokens. Browser RPC calls go through an allowlisted server proxy, so the RPC key stays private.
+
+## Are the numbers right?
+
+The Trading track asks whether the numbers are right and whether the risk is handled. What RangeWise checks:
+
+| Check | SOL/USDC result (Dec 9, 2026) |
+| --- | --- |
+| CoinGecko last close vs on-chain price | within 0.15% |
+| Rebuilt liquidity curve vs vault balances | 98.8% of SOL, 88% of USDC (the gap is uncollected LP fees held in the vault) |
+| Liquidity at the ends of the tick range | exactly 0, as expected |
+| Open-position transaction | simulated on mainnet: position created with the requested ticks and non-zero liquidity |
+
+Assumptions are listed on the page and in [/methodology](src/app/methodology/page.tsx). The main one: past liquidity isn't stored on-chain, so the replay assumes LPs kept today's liquidity shape *relative to the market price*. Results are simulations of past data, not financial advice.
+
+You can re-run the checks yourself:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx tsx --env-file=.env.local --conditions=react-server scripts/verify-pool.ts <whirlpool>      # liquidity curve vs vaults
+npx tsx --env-file=.env.local --conditions=react-server scripts/check-backtest.ts <whirlpool>   # replay sanity numbers
+npx tsx --env-file=.env.local --conditions=react-server scripts/simulate-open.ts <funded wallet> # open-position tx on mainnet, unsigned simulation
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requirements: Node.js 20 or newer, a CoinGecko API key (Analyst plan or higher, because on-chain endpoints are used) and a Solana mainnet RPC URL that allows `getProgramAccounts` (a free Helius key works).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+git clone https://github.com/YOUR-USER/rangewise.git
+cd rangewise
+npm install
+cp .env.example .env.local   # then fill in COINGECKO_API_KEY and SOLANA_RPC_URL
+npm run dev                  # http://localhost:3000
+```
 
-## Learn More
+Open a pool from the list, or go straight to one, for example `/pool/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE` (SOL/USDC).
 
-To learn more about Next.js, take a look at the following resources:
+To deploy on Vercel, import the repo and set the same two environment variables.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/
+    page.tsx                  home: pool search and top Orca pools
+    pool/[address]/page.tsx   the planner
+    methodology/page.tsx      how the numbers are made
+    api/pools                 CoinGecko pool list and search
+    api/pool/[address]        one bundle: candles + chain state + liquidity curve + checks + token risk
+    api/pair                  all pools for the pair (CoinGecko) flagged if simulatable (chain)
+    api/open-position         builds the Orca open-position transaction for the user's wallet
+    api/rpc                   allowlisted RPC proxy for the browser wallet flow
+  lib/
+    coingecko.ts              CoinGecko client (server-only, cached)
+    whirlpool.ts              Whirlpool and tick-array decoding, liquidity curve
+    clmm.ts                   concentrated-liquidity math
+    backtest.ts               replay, rolling windows, suggested ranges, verdict (runs in the browser)
+    risk.ts                   plain-language risk flags
+    orcaTx.ts                 Orca SDK transaction builder
+```
 
-## Deploy on Vercel
+The replay runs in the browser, so changing the range, deposit or holding period updates every number instantly without new API calls.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Built during the hackathon
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Everything in this repository was written during the build window (from 9 December 2026). There is no earlier project.
+
+## Author
+
+X: [@rupeshk_kr](https://x.com/rupeshk_kr)
+
+Market data by [CoinGecko](https://www.coingecko.com/en/api). Not financial advice.
