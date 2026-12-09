@@ -64,6 +64,7 @@ The Trading track asks whether the numbers are right and whether the risk is han
 | Liquidity at the ends of the tick range | exactly 0, as expected |
 | Open-position transaction | simulated on mainnet: position created with the requested ticks and non-zero liquidity |
 | Devnet test flow | swap and open-position simulated on devnet: position liquidity 232,781,403 at the planned ticks |
+| Real signed transaction | [opened from Phantom on devnet](https://solscan.io/tx/5Zx8riPdcNge6a7dVLHwUW2daxdeRiCjRhJjm6xKMQ1WVQjzT48zUFSkfSwmsPhBNNkjvy9hpvQnDgXWkFpRQ4YV?cluster=devnet) through the app: 0.1 SOL + 2.198 devUSDC deposited, liquidity 239,177,357, range 19.78 – 25.55 (planned −11.6% / +13.1%, rounded to the pool's 64-tick spacing) |
 
 Assumptions are listed on the page and in [/methodology](src/app/methodology/page.tsx). The main one: past liquidity isn't stored on-chain, so the replay assumes LPs kept today's liquidity shape *relative to the market price*. Results are simulations of past data, not financial advice.
 
