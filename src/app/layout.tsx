@@ -8,10 +8,15 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const SITE = "https://rangewise-ebon.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "RangeWise: plan your Orca LP range with real data",
   description:
     "Replay 30 days of real CoinGecko pool data against Solana on-chain liquidity to see what an Orca Whirlpool range would have earned, lost, and risked, before you deposit.",
+  openGraph: { siteName: "RangeWise", type: "website", url: SITE },
+  twitter: { card: "summary_large_image", creator: "@rupeshk_kr" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
