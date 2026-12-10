@@ -135,5 +135,6 @@ X: [@rupeshk_kr](https://x.com/rupeshk_kr)
 ## Build in public
 
 - Dec 9, 2026: [SOL/USDC shows 60% fee APR, but the range lost $46 to just holding](https://x.com/rupeshk_kr/status/2130602837969146292)
+- Dec 10, 2026: [Range finder: 100 ranges across every past week; on Bonk/SOL a −9% / +12% range beat holding in 86% of windows](https://x.com/rupeshk_kr/status/2130881144430481909)
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api?utm_source=rangewise&utm_medium=referral). Not financial advice.
