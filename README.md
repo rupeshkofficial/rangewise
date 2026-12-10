@@ -8,6 +8,7 @@ RangeWise is an LP range planner for Orca Whirlpools on Solana. Pick a pool, a d
 - **impermanent loss** against simply holding the same tokens
 - **time out of range**, and the longest stretch earning nothing
 - **every past week** the same range could have been opened, and how often it beat holding
+- a **range finder** that replays 100 ranges across every past window and stars the most robust one, the range whose neighbours also held up
 - a plain **verdict** and **risk flags**: APR traps, thin pools, patchy trading, risky tokens
 
 It suggests tight, balanced and wide ranges sized to the pool's real volatility, compares the same range across every Orca pool for the pair, and opens the position from your wallet in one transaction.
@@ -26,6 +27,10 @@ New and part-time liquidity providers who see "136% APR" on a pool page and depo
 | Pick a pool | Replay, verdict and risk |
 | --- | --- |
 | ![Home](docs/home.png) | ![BONK/SOL planner](docs/bonk.png) |
+
+**Range finder** (BONK/SOL): 100 ranges replayed across every past 7-day window; the star marks the most robust one.
+
+![Range finder](docs/finder.png)
 
 Full-page captures: [SOL/USDC](docs/planner-full.png) · [BONK/SOL](docs/bonk-full.png)
 

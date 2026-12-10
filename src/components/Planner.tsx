@@ -13,12 +13,14 @@ import {
   type Suggestion,
 } from "@/lib/backtest";
 import { pct, price as fmtPrice, usd } from "@/lib/format";
+import { rangeGrid } from "@/lib/rangeGrid";
 import { riskFlags } from "@/lib/risk";
 import type { PoolBundle } from "@/lib/types";
 import { LiquidityDepthChart, PriceRangeChart, RollingChart, ValueChart } from "./Charts";
 import { Source } from "./Attribution";
 import ComparePools from "./ComparePools";
 import OpenPosition from "./OpenPosition";
+import RangeFinder from "./RangeFinder";
 import RiskPanel from "./RiskPanel";
 import TokenPair from "./TokenPair";
 import VerificationPanel from "./VerificationPanel";
@@ -91,6 +93,12 @@ export default function Planner() {
     const n = prepared.candles.length;
     return runBacktest(prepared.candles, prepared.model, strategy, Math.max(0, n - effectiveWindow * 24), n);
   }, [prepared, strategy, effectiveWindow]);
+
+  // Range finder: a grid of ranges replayed across every past window (~20 ms).
+  const grid = useMemo(
+    () => (prepared ? rangeGrid(prepared.candles, prepared.model, deposit, holdDays) : null),
+    [prepared, deposit, holdDays],
+  );
 
   const rolling = useMemo(
     () => (prepared ? rollingWindows(prepared.candles, prepared.model, strategy, holdDays) : null),
@@ -184,6 +192,9 @@ export default function Planner() {
           </Card>
 
           <Card title="Suggested ranges" subtitle={`Sized to ${pair}'s real volatility over ${holdDays} days`}>
+            <a href="#finder" className="-mt-1 mb-2 block text-xs text-accent hover:underline">
+              Or let the range finder test 100 ranges ↓
+            </a>
             <div className="space-y-2">
               {suggestions.map((s) => {
                 const active = Math.abs(s.lowerPct - lo) < 0.01 && Math.abs(s.upperPct - hi) < 0.01;
@@ -246,6 +257,21 @@ export default function Planner() {
             <p className="text-xs text-ink-3">Figures above replay the last {effectiveWindow} days. The charts below show how they happened.</p>
             <RiskPanel flags={flags} />
           </Section>
+
+          {grid && (
+            <Section id="finder" title="Range finder" hint={`${grid.lowers.length * grid.uppers.length} ranges × every past ${holdDays}-day window`}>
+              <RangeFinder
+                grid={grid}
+                lowerPct={lo}
+                upperPct={hi}
+                onPick={(l, u) => {
+                  setLowerPct(l);
+                  setUpperPct(u);
+                  document.getElementById("summary")?.scrollIntoView({ block: "start" });
+                }}
+              />
+            </Section>
+          )}
 
           {result && (
             <Section
@@ -315,6 +341,7 @@ export default function Planner() {
 
 const SECTIONS = [
   { id: "summary", label: "Summary" },
+  { id: "finder", label: "Range finder" },
   { id: "replay", label: "Replay" },
   { id: "history", label: "Track record" },
   { id: "pool", label: "Pool" },

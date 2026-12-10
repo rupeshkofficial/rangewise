@@ -87,6 +87,13 @@ export default function Methodology() {
           and wide are ±0.5σ, ±1σ and ±2σ in log-price, so they adapt to each pool: a stablecoin pair gets ranges a fraction of a percent
           wide, a memecoin pair gets very wide ones.
         </p>
+        <p>
+          The range finder goes further. It builds a 10 × 10 grid of lower and upper bounds from 0.25σ to 3σ on each side and runs the full
+          rolling replay for all 100 ranges (about 20 ms in the browser). Each cell shows how often that range beat holding, or its median
+          result against holding. To avoid crowning a lucky outlier, the starred range is the one with the best average across itself and
+          its neighbouring cells, so a small change to the bounds would not have changed the outcome much. The windows overlap and the
+          sample is a few weeks long, so the grid is evidence about this pool&apos;s recent behaviour, not a forecast.
+        </p>
       </Section>
 
       <Section title="5. Assumptions and limits">
