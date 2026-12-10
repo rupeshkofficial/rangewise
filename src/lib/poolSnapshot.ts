@@ -6,6 +6,7 @@ import { fillHourlyGaps, rollingWindows, suggestRanges, verdictFor, type Verdict
 import { getPool } from "./coingecko";
 import { loadPoolBundle } from "./poolBundle";
 import { rangeGrid, robustBest } from "./rangeGrid";
+import { fetchWhirlpool, getConnection } from "./whirlpool";
 
 export const SNAPSHOT_HOLD_DAYS = 7;
 const SNAPSHOT_DEPOSIT = 1000;
@@ -51,13 +52,16 @@ export async function getPoolSnapshot(address: string): Promise<PoolSnapshot> {
   };
 }
 
-/** Pair name only (CoinGecko, fast), for page titles. */
+/** Pair name for page titles: CoinGecko symbols in the pool's on-chain order. */
 export async function getPoolTitle(address: string): Promise<string | null> {
   "use cache";
   cacheLife("hours");
   try {
-    const p = await getPool(address);
-    return p.base && p.quote ? `${p.base.symbol}/${p.quote.symbol}` : p.name;
+    const [p, w] = await Promise.all([getPool(address), fetchWhirlpool(getConnection(), address).catch(() => null)]);
+    if (!p.base || !p.quote) return p.name;
+    // Same orientation as the planner: the Whirlpool's token A first.
+    const aFirst = !w || w.mintA === p.base.address;
+    return aFirst ? `${p.base.symbol}/${p.quote.symbol}` : `${p.quote.symbol}/${p.base.symbol}`;
   } catch {
     return null;
   }
