@@ -23,6 +23,9 @@ export default function VerificationPanel({ bundle: b, gapHours, result }: { bun
   const coverA = v.vaultA > 0 ? v.mapAmountA / v.vaultA : 0;
   const coverB = v.vaultB > 0 ? v.mapAmountB / v.vaultB : 0;
   const lpFee = b.chain.feeRate * (1 - b.chain.protocolFeeRate);
+  const rel = (x: number, y: number) => (Math.max(x, y) > 0 ? (Math.abs(x - y) / Math.max(x, y)) * 100 : 0);
+  // Largest relative gap between the rebuilt curve and the position sum, across both tokens.
+  const posDiff = v.positions ? Math.max(rel(v.mapAmountA, v.positions.amountA), rel(v.mapAmountB, v.positions.amountB)) : 0;
   return (
     <div className="rounded-2xl border border-line bg-surface-1 p-4">
       <h3 className="font-medium">Are the numbers right?</h3>
@@ -39,14 +42,27 @@ export default function VerificationPanel({ bundle: b, gapHours, result }: { bun
             </>
           }
         />
+        {v.positions && (
+          <Check
+            ok={v.mapComplete && posDiff < 0.5}
+            title="Liquidity curve matches every LP position"
+            detail={
+              <>
+                {num(v.initializedTicks, 0)} initialized ticks from {v.tickArraysLoaded} tick arrays rebuild {num(v.mapAmountA, 2)} {b.tokenA.symbol}{" "}
+                and {num(v.mapAmountB, 2)} {b.tokenB.symbol}. Summing all {num(v.positions.count, 0)} open positions, read separately from Solana,
+                gives {num(v.positions.amountA, 2)} and {num(v.positions.amountB, 2)} (difference {pct(posDiff, 3)}).
+              </>
+            }
+          />
+        )}
         <Check
-          ok={v.mapComplete && coverA > 0.9 && coverB > 0.8}
-          title="Liquidity map accounts for the pool's tokens"
+          ok={v.positions ? "info" : v.mapComplete && coverA > 0.9 && coverB > 0.8}
+          title={v.positions ? "Pool vaults hold liquidity plus unclaimed fees" : "Liquidity map accounts for the pool's tokens"}
           detail={
             <>
-              {num(v.initializedTicks, 0)} initialized ticks from {v.tickArraysLoaded} tick arrays rebuild {pct(coverA * 100, 1)} of the{" "}
-              {b.tokenA.symbol} and {pct(coverB * 100, 1)} of the {b.tokenB.symbol} held in the pool vaults. The rest is mostly fees not yet
-              collected by LPs.
+              The rebuilt liquidity accounts for {pct(coverA * 100, 1)} of the {b.tokenA.symbol} and {pct(coverB * 100, 1)} of the{" "}
+              {b.tokenB.symbol} in the pool vaults. The rest is fees LPs have earned but not yet collected, which stay in the vault until they
+              do.
             </>
           }
         />

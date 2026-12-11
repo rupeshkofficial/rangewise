@@ -19,6 +19,7 @@ import {
   fetchWhirlpool,
   getConnection,
   loadLiquidityMap,
+  sumPositions,
   WHIRLPOOL_PROGRAM_ID,
 } from "./whirlpool";
 
@@ -50,6 +51,8 @@ export interface PoolBundle {
     tickArraysLoaded: number;
     initializedTicks: number;
     mapComplete: boolean;
+    /** Sum of every open position, read separately from the chain (null if the RPC refused). */
+    positions: { count: number; amountA: number; amountB: number } | null;
   };
   segments: Array<{ price: number; liquidity: number }>;
   candles: Candle[];
@@ -91,15 +94,15 @@ export async function loadPoolBundle(address: string): Promise<PoolBundle> {
   const decA = tokenA.decimals;
   const decB = tokenB.decimals;
 
-  const [map, vaults, candles, riskA, riskB] = await Promise.all([
+  const price = currentPrice(pool, decA, decB);
+  const [map, vaults, candles, riskA, riskB, positions] = await Promise.all([
     loadLiquidityMap(conn, pool, decA, decB),
     fetchVaultBalances(conn, pool),
     getHourlyCandles(address, pool.mintA),
     getTokenRisk(pool.mintA),
     getTokenRisk(pool.mintB),
+    sumPositions(conn, pool, decA, decB, price),
   ]);
-
-  const price = currentPrice(pool, decA, decB);
 
   // Turn the liquidity map back into token amounts and compare with the vaults.
   let mapA = 0;
@@ -151,6 +154,7 @@ export async function loadPoolBundle(address: string): Promise<PoolBundle> {
       tickArraysLoaded: map.tickArraysLoaded,
       initializedTicks: map.initializedTicks,
       mapComplete: map.complete,
+      positions: positions && { count: positions.positions, amountA: positions.amountA, amountB: positions.amountB },
     },
     segments: trimmed,
     candles,

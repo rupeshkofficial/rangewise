@@ -54,7 +54,7 @@ Volatility from the candles sizes the suggested ranges. Hourly volume times your
 
 - **On-chain pool state.** The app reads the Orca Whirlpool account directly: fee rate, protocol fee share, tick spacing, current `sqrtPrice` and active liquidity. CoinGecko does not publish the fee tier, so the fee model depends on this read.
 - **Full liquidity curve.** It loads every tick array the pool owns (`getProgramAccounts`, both the fixed and the newer dynamic layouts) and rebuilds active liquidity at every price. Your fee share in each hour is `L / (L + pool liquidity)`.
-- **Verification against the chain.** It turns that curve back into token amounts and compares them with the pool's vault balances, and checks the latest CoinGecko price against the on-chain `sqrtPrice`. Both results appear on the page under **Are the numbers right?**
+- **Verification against the chain.** It turns that curve back into token amounts and compares them with the sum of every open position in the pool (read separately from the chain) and with the vault balances, and checks the latest CoinGecko price against the on-chain `sqrtPrice`. Both results appear on the page under **Are the numbers right?**
 - **Wallet and transaction.** Connect Phantom, Solflare or Backpack and open the planned range on Orca in one transaction. It is built with Orca's official `@orca-so/whirlpools` SDK and mints a position NFT and deposits both tokens. Browser RPC calls go through an allowlisted server proxy, so the RPC key stays private.
 - **Free devnet test.** A **Devnet test** switch opens the same percentage range on Orca's devnet SOL/devUSDC Whirlpool with free faucet SOL. If the wallet has no devUSDC, a first step swaps a little devnet SOL for it on that pool (Orca SDK `swapInstructions`). Both transactions are real, signed and confirmed on devnet, so anyone can try the full flow without risking money.
 
@@ -65,7 +65,8 @@ The Trading track asks whether the numbers are right and whether the risk is han
 | Check | SOL/USDC result (Dec 9, 2026) |
 | --- | --- |
 | CoinGecko last close vs on-chain price | within 0.15% |
-| Rebuilt liquidity curve vs vault balances | 98.8% of SOL, 88% of USDC (the gap is uncollected LP fees held in the vault) |
+| Rebuilt liquidity curve vs the sum of all 17,283 open positions | 219,283.88 SOL and 1,087,955.03 USDC in both: **0.000% difference** |
+| Rebuilt liquidity curve vs vault balances | 98.9% of SOL, 79% of USDC: the rest is fees LPs have earned but not collected, which stay in the vault |
 | Liquidity at the ends of the tick range | exactly 0, as expected |
 | Open-position transaction | simulated on mainnet: position created with the requested ticks and non-zero liquidity |
 | Devnet test flow | swap and open-position simulated on devnet: position liquidity 232,781,403 at the planned ticks |
@@ -77,6 +78,7 @@ You can re-run the checks yourself:
 
 ```bash
 npx tsx --env-file=.env.local --conditions=react-server scripts/verify-pool.ts <whirlpool>      # liquidity curve vs vaults
+npx tsx --env-file=.env.local --conditions=react-server scripts/sum-positions.ts <whirlpool>    # liquidity curve vs every position
 npx tsx --env-file=.env.local --conditions=react-server scripts/check-backtest.ts <whirlpool>   # replay sanity numbers
 npx tsx --env-file=.env.local --conditions=react-server scripts/simulate-open.ts <funded wallet> # open-position tx on mainnet, unsigned simulation
 npx tsx --conditions=react-server scripts/simulate-devnet.ts [devnet wallet]                     # devnet swap + open-position, unsigned simulation

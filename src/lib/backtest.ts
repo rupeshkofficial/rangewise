@@ -316,6 +316,14 @@ export function verdictFor(stats: RollingStats | null): { verdict: Verdict; head
   const { beatHodlPct, medianTimeInRangePct, worstNetVsHodlPct } = stats;
   if (beatHodlPct >= 60 && medianTimeInRangePct >= 60 && worstNetVsHodlPct > -5)
     return { verdict: "good", headline: `Beat holding in ${beatHodlPct.toFixed(0)}% of past ${stats.holdDays}-day windows.` };
+  if (beatHodlPct >= 60) {
+    // Wins often, but something else holds it back: say what.
+    const why =
+      worstNetVsHodlPct <= -5
+        ? `but the worst one ended ${Math.abs(worstNetVsHodlPct).toFixed(1)}% behind holding`
+        : `but it was out of range ${(100 - medianTimeInRangePct).toFixed(0)}% of the time in a typical window`;
+    return { verdict: "caution", headline: `Beat holding in ${beatHodlPct.toFixed(0)}% of past ${stats.holdDays}-day windows, ${why}.` };
+  }
   if (beatHodlPct >= 40)
     return { verdict: "caution", headline: `Mixed: beat holding in only ${beatHodlPct.toFixed(0)}% of past ${stats.holdDays}-day windows.` };
   return { verdict: "high", headline: `Lost to simply holding in ${(100 - beatHodlPct).toFixed(0)}% of past ${stats.holdDays}-day windows.` };

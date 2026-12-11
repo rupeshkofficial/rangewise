@@ -55,6 +55,7 @@ export interface PoolBundle {
     tickArraysLoaded: number;
     initializedTicks: number;
     mapComplete: boolean;
+    positions: { count: number; amountA: number; amountB: number } | null;
   };
   segments: Array<{ price: number; liquidity: number }>;
   candles: Candle[];

@@ -2,11 +2,12 @@
 // Server-only (uses the RPC URL from the environment).
 import "server-only";
 import { Connection, PublicKey } from "@solana/web3.js";
-import { rawToHumanLiquidity, sqrtPriceX64ToPrice, tickToPrice } from "./clmm";
+import { amountsForLiquidity, rawToHumanLiquidity, sqrtPriceX64ToPrice, tickToPrice } from "./clmm";
 
 export const WHIRLPOOL_PROGRAM_ID = new PublicKey("whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc");
 const TICKS_PER_ARRAY = 88;
 const FIXED_TICK_ARRAY_SIZE = 9988; // 8 + 4 + 88 * 113 + 32
+const POSITION_SIZE = 216;
 const WHIRLPOOL_SIZE = 653;
 /** Tick arrays loaded on each side of the current one (getMultipleAccounts allows 100). */
 const ARRAYS_EACH_SIDE = 15;
@@ -240,3 +241,40 @@ export async function fetchVaultBalances(conn: Connection, pool: WhirlpoolState)
 export function currentPrice(pool: WhirlpoolState, decA: number, decB: number): number {
   return sqrtPriceX64ToPrice(BigInt(pool.sqrtPriceX64), decA, decB);
 }
+
+/**
+ * Independent check of the liquidity map: reads every Position account of the pool
+ * (only liquidity and tick bounds, 24 bytes each) and sums the tokens they hold at `price`.
+ * Returns null if the RPC refuses the scan.
+ */
+export async function sumPositions(
+  conn: Connection,
+  pool: WhirlpoolState,
+  decA: number,
+  decB: number,
+  price: number,
+): Promise<{ positions: number; amountA: number; amountB: number } | null> {
+  try {
+    const accs = await conn.getProgramAccounts(WHIRLPOOL_PROGRAM_ID, {
+      dataSlice: { offset: 72, length: 24 },
+      filters: [{ dataSize: POSITION_SIZE }, { memcmp: { offset: 8, bytes: pool.address } }],
+    });
+    let amountA = 0;
+    let amountB = 0;
+    let positions = 0;
+    for (const { account } of accs) {
+      const d = account.data as Buffer;
+      const raw = readU128(d, 0);
+      if (raw === ZERO) continue;
+      positions++;
+      const L = rawToHumanLiquidity(Number(raw), decA, decB);
+      const amt = amountsForLiquidity(L, price, tickToPrice(d.readInt32LE(16), decA, decB), tickToPrice(d.readInt32LE(20), decA, decB));
+      amountA += amt.a;
+      amountB += amt.b;
+    }
+    return { positions, amountA, amountB };
+  } catch {
+    return null;
+  }
+}
+

@@ -47,10 +47,11 @@ export default function Methodology() {
           <Code>liquidityNet</Code>; crossing downward subtracts it. The result is the active liquidity at every price.
         </p>
         <p>
-          <b className="text-ink">Check:</b> we convert that curve back into token amounts and compare them with the pool&apos;s vault
-          balances. On SOL/USDC it accounts for about 99% of the SOL and 88% of the USDC; the gap is mostly swap fees that LPs have earned but
-          not yet collected, which also sit in the vault. Liquidity falls to exactly zero at both ends of the tick range, as it must. The
-          planner shows this check live for every pool.
+          <b className="text-ink">Check:</b> we convert that curve back into token amounts and compare them with an independent source:
+          every open position of the pool, read separately from Solana (about 17,000 on SOL/USDC). The two totals match to 0.000%. The
+          pool&apos;s vaults hold a little more than the positions do (on SOL/USDC about 99% of the SOL and 80–90% of the USDC is
+          liquidity): the rest is fees LPs have earned but not yet collected, which stay in the vault until they do. Liquidity falls to
+          exactly zero at both ends of the tick range, as it must. The planner shows these checks live for every pool.
         </p>
       </Section>
 
