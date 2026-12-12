@@ -86,7 +86,19 @@ export default function RangeFinder({
         </div>
       </div>
 
-      {best && (
+      {best && best.cell.beatHodlPct < 50 && (
+        <div className="mt-3 rounded-xl border border-line bg-bg p-3 text-sm" style={{ borderLeft: "4px solid var(--warning)" }}>
+          <div className="font-medium">
+            <span aria-hidden className="mr-1.5 font-bold text-warning">!</span>No range here beat holding in most windows
+          </div>
+          <p className="tabular mt-0.5 text-ink-2">
+            The best of all {grid.lowers.length * grid.uppers.length} won in only {pct(best.cell.beatHodlPct, 0)} of past {grid.holdDays}-day windows. On this pool,
+            recently, simply holding the two tokens usually did better than providing liquidity. Try another holding period or another pool.
+          </p>
+        </div>
+      )}
+
+      {best && best.cell.beatHodlPct >= 50 && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/5 p-3">
           <div className="text-sm">
             <span className="text-ink-2">Most robust range: </span>
@@ -185,7 +197,7 @@ export default function RangeFinder({
         {/* Detail of the hovered (or best) cell */}
         {shown && (
           <div className="rounded-xl border border-line bg-bg p-3 text-sm">
-            <div className="text-xs text-ink-3">{hover ? "Hovered range" : "Most robust range"}</div>
+            <div className="text-xs text-ink-3">{hover ? "Hovered range" : best && best.cell.beatHodlPct >= 50 ? "Most robust range" : "Best in this grid"}</div>
             <div className="tabular mt-0.5 font-semibold">
               {pct(shown.lowerPct, 1)} / {pct(shown.upperPct, 1, true)}
             </div>

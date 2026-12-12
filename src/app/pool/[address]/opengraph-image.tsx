@@ -63,9 +63,13 @@ function Card({ s }: { s: PoolSnapshot }) {
         )}
         {s.best && (
           <Stat
-            k="Range finder's most robust"
+            k={s.best.beatHodlPct >= 50 ? "Range finder's most robust" : "Range finder's best"}
             v={`${pct(s.best.lowerPct, 1)} / ${pct(s.best.upperPct, 1, true)}`}
-            sub={`beat holding in ${pct(s.best.beatHodlPct, 0)} · typical ${pct(s.best.medianNetVsHodlPct, 2, true)}`}
+            sub={
+              s.best.beatHodlPct >= 50
+                ? `beat holding in ${pct(s.best.beatHodlPct, 0)} · typical ${pct(s.best.medianNetVsHodlPct, 2, true)}`
+                : `only ${pct(s.best.beatHodlPct, 0)} of windows: holding usually won`
+            }
           />
         )}
       </div>
