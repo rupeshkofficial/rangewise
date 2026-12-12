@@ -11,15 +11,39 @@ export class CoinGeckoError extends Error {
 
 // Small in-memory cache so repeated views of a pool don't spend API calls.
 const memo = new Map<string, { until: number; value: Promise<unknown> }>();
+// Last good response per path, served if CoinGecko is briefly unreachable.
+const lastGood = new Map<string, unknown>();
 
 async function cg<T>(path: string, ttlSeconds: number): Promise<T> {
   const hit = memo.get(path);
   if (hit && hit.until > Date.now()) return hit.value as Promise<T>;
-  const value = fetchJson<T>(path);
+  const value = fetchWithRetry<T>(path).then(
+    (v) => {
+      lastGood.set(path, v);
+      if (lastGood.size > 500) lastGood.delete(lastGood.keys().next().value!);
+      return v;
+    },
+    (e) => {
+      memo.delete(path);
+      if (lastGood.has(path)) return lastGood.get(path) as T;
+      throw e;
+    },
+  );
   memo.set(path, { until: Date.now() + ttlSeconds * 1000, value });
-  value.catch(() => memo.delete(path));
   if (memo.size > 500) memo.delete(memo.keys().next().value!);
   return value;
+}
+
+/** Network errors, timeouts, 429 and 5xx are retried once; other errors (bad key, 404) are not. */
+async function fetchWithRetry<T>(path: string): Promise<T> {
+  try {
+    return await fetchJson<T>(path);
+  } catch (e) {
+    const status = e instanceof CoinGeckoError ? e.status : 0;
+    if (status !== 0 && status !== 429 && status < 500) throw e;
+    await new Promise((r) => setTimeout(r, 400));
+    return fetchJson<T>(path);
+  }
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
@@ -28,6 +52,7 @@ async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
     cache: "no-store",
+    signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) {
     throw new CoinGeckoError(res.status, `CoinGecko ${res.status} for ${path.split("?")[0]}`);

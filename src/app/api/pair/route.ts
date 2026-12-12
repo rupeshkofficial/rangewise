@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   if (!isAddress(a) || !isAddress(b)) return Response.json({ error: "Invalid mint" }, { status: 400 });
   try {
     const pools = await loadPairPools(a, b);
-    return Response.json({ pools }, { headers: { "cache-control": "public, s-maxage=300" } });
+    return Response.json({ pools }, { headers: { "cache-control": "public, s-maxage=600, stale-while-revalidate=86400" } });
   } catch (e) {
     return errorResponse(e);
   }

@@ -9,7 +9,7 @@ export async function GET(req: Request) {
     const pools = q ? (await searchPools(q)).filter((p) => p.dex === "orca") : await getTopOrcaPools(1);
     return Response.json(
       { pools: pools.filter((p) => p.tvlUsd > 0) },
-      { headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" } },
+      { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=86400" } },
     );
   } catch (e) {
     return errorResponse(e);
