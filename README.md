@@ -140,5 +140,6 @@ X: [@rupeshk_kr](https://x.com/rupeshk_kr)
 - Dec 10, 2026: [Range finder: 100 ranges across every past week; on Bonk/SOL a −9% / +12% range beat holding in 86% of windows](https://x.com/rupeshk_kr/status/2130881144430481909)
 - Dec 11, 2026: [Are the numbers right? The rebuilt liquidity curve matches all 17,280 SOL/USDC positions to 0.000%](https://x.com/rupeshk_kr/status/2131307055478948156)
 - Dec 12, 2026: [SOL/USDC paid 112% APR last week, but no range beat holding most weeks: sometimes the answer is just hold](https://x.com/rupeshk_kr/status/2131668208935641215)
+- Dec 13, 2026: [Shipped: redesigned app and the 3-minute demo video](https://x.com/rupeshk_kr/status/2132118985445609667)
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api?utm_source=rangewise&utm_medium=referral). Not financial advice.
