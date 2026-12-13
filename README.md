@@ -28,7 +28,7 @@ New and part-time liquidity providers who see "136% APR" on a pool page and depo
 | --- | --- |
 | ![Home](docs/home.png) | ![BONK/SOL planner](docs/bonk.png) |
 
-**Range finder** (BONK/SOL): 100 ranges replayed across every past 7-day window; the star marks the most robust one.
+**Range finder** (SOL/WETH): 100 ranges replayed across every past 7-day window; the star marks the most robust one.
 
 ![Range finder](docs/finder.png)
 
