@@ -141,7 +141,7 @@ export default function Planner() {
         <div className="flex items-center gap-3">
           <TokenPair a={b.tokenA} b={b.tokenB} size={36} />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{pair}</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">{pair}</h1>
             <p className="text-sm text-ink-2">
               Orca Whirlpool · {pct(lpFeePct, 2)} fee tier ·{" "}
               <a className="underline decoration-ink-3" href={`https://solscan.io/account/${b.address}`} target="_blank" rel="noreferrer">
@@ -164,7 +164,7 @@ export default function Planner() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[320px_1fr]">
         {/* Controls stay in view while the results scroll past. */}
-        <aside className="space-y-4 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
+        <aside className="space-y-4 lg:sticky lg:top-[118px] lg:max-h-[calc(100vh-130px)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
           <Card title="Your position">
             <label className="block text-xs text-ink-2" htmlFor="deposit">Deposit (USD)</label>
             <input
@@ -358,7 +358,7 @@ function SectionNav() {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (hit) setActive(hit.target.id);
       },
-      { rootMargin: "-80px 0px -60% 0px" },
+      { rootMargin: "-120px 0px -60% 0px" },
     );
     SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);
@@ -369,7 +369,7 @@ function SectionNav() {
   return (
     <nav
       aria-label="Planner sections"
-      className="sticky top-0 z-20 -mx-4 mt-6 border-b border-line bg-bg/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/70"
+      className="sticky top-[57px] z-20 -mx-4 mt-6 border-b border-line bg-bg/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/70"
     >
       <ul className="flex gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">
         {SECTIONS.map((s) => (
@@ -404,9 +404,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 space-y-4" aria-labelledby={`${id}-h`}>
+    <section id={id} className="scroll-mt-28 space-y-4" aria-labelledby={`${id}-h`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
-        <h2 id={`${id}-h`} className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 id={`${id}-h`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+          <span className="h-4 w-1 rounded-full bg-accent" aria-hidden />
+          {title}
+        </h2>
         {hint && <span className="tabular text-xs text-ink-3">{hint}</span>}
       </div>
       {children}
@@ -432,7 +435,7 @@ function LoadingState() {
 
 export function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="card p-4">
       <h3 className="font-medium">{title}</h3>
       {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-ink-2">{subtitle}</p>}
       <div className="mt-3">{children}</div>
@@ -443,15 +446,15 @@ export function Card({ title, subtitle, children }: { title: string; subtitle?: 
 function HeaderStat({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <div className="text-xs text-ink-3">{k}</div>
-      <div className="tabular font-medium">{v}</div>
+      <div className="eyebrow !text-[10px]">{k}</div>
+      <div className="tabular mt-0.5 font-medium">{v}</div>
     </div>
   );
 }
 
 function Stat({ label, value, sub, emphasis }: { label: string; value: string; sub?: string; emphasis?: boolean }) {
   return (
-    <div className={`rounded-2xl border bg-surface-1 p-4 ${emphasis ? "border-accent/50" : "border-line"}`}>
+    <div className={`card p-4 ${emphasis ? "!border-accent/60 shadow-[0_0_0_1px_rgba(51,140,237,0.15),0_10px_30px_-12px_rgba(51,140,237,0.45)]" : ""}`}>
       <div className="text-xs text-ink-2">{label}</div>
       <div className="tabular mt-1 text-xl font-semibold">{value}</div>
       {sub && <div className="tabular mt-0.5 text-xs text-ink-3">{sub}</div>}
@@ -466,7 +469,13 @@ function VerdictBanner({ verdict, headline }: { verdict: "good" | "caution" | "h
     high: { icon: "✕", label: "High risk", color: "var(--critical)" },
   }[verdict];
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-1 p-4" style={{ borderLeft: `4px solid ${cfg.color}` }}>
+    <div
+      className="flex items-center gap-3 rounded-2xl border border-line p-4"
+      style={{
+        borderLeft: `4px solid ${cfg.color}`,
+        background: `linear-gradient(90deg, color-mix(in oklab, ${cfg.color} 14%, transparent), transparent 60%), var(--surface-1)`,
+      }}
+    >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold text-bg" style={{ background: cfg.color }} aria-hidden>
         {cfg.icon}
       </span>

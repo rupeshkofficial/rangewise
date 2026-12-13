@@ -8,7 +8,7 @@ const STYLE = {
 
 export default function RiskPanel({ flags }: { flags: RiskFlag[] }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="card p-4">
       <h3 className="font-medium">Risk check</h3>
       <p className="mt-0.5 text-xs text-ink-2">From the replay, the pool&apos;s CoinGecko data and token security data.</p>
       {flags.length === 0 ? (

@@ -24,20 +24,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Providers>
-          <header className="border-b border-line">
+          <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/70 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-              <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+              <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
                 <Logo />
                 RangeWise
               </Link>
               <nav className="flex items-center gap-5 text-sm text-ink-2">
-                <Link href="/#how" className="hover:text-ink">How it works</Link>
+                <Link href="/#how" className="hidden hover:text-ink sm:inline">How it works</Link>
                 <Link href="/methodology" className="hover:text-ink">Methodology</Link>
+                <Link href="/#pools" className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-ink transition hover:border-accent/60">
+                  Plan a range
+                </Link>
               </nav>
             </div>
           </header>
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-line">
+          <footer className="mt-10 border-t border-line">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-ink-3">
               <span>
                 Data provided by{" "}

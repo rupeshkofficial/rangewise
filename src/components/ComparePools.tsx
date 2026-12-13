@@ -97,7 +97,7 @@ export default function ComparePools({
   const visible = showOthers ? [...orcaRows, ...otherRows] : orcaRows;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="card p-4">
       <h3 className="font-medium">Same pair, other pools</h3>
       <p className="mt-0.5 text-xs text-ink-2">
         Your exact range and deposit replayed on every Orca Whirlpool for {bundle.tokenA.symbol}/{bundle.tokenB.symbol}. Pools on other

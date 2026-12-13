@@ -27,7 +27,7 @@ export default function VerificationPanel({ bundle: b, gapHours, result }: { bun
   // Largest relative gap between the rebuilt curve and the position sum, across both tokens.
   const posDiff = v.positions ? Math.max(rel(v.mapAmountA, v.positions.amountA), rel(v.mapAmountB, v.positions.amountB)) : 0;
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="card p-4">
       <h3 className="font-medium">Are the numbers right?</h3>
       <p className="mt-0.5 text-xs text-ink-2">
         Every input is cross-checked between CoinGecko and Solana before the replay runs. Read on {dateTime(b.fetchedAt / 1000)}.

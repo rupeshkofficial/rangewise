@@ -58,7 +58,7 @@ export default function RangeFinder({
   const windows = best?.cell.windows ?? 0;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4">
+    <div className="card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="font-medium">Find the range that held up best</h3>

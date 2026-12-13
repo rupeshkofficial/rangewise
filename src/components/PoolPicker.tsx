@@ -41,7 +41,7 @@ export default function PoolPicker() {
   }, [q]);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface-1">
+    <section className="card">
       <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="font-medium">Choose an Orca pool</h2>
@@ -77,7 +77,7 @@ export default function PoolPicker() {
               <th className="px-4 py-2.5 text-right font-normal">Liquidity</th>
               <th className="px-4 py-2.5 text-right font-normal">24h volume</th>
               <th className="hidden px-4 py-2.5 text-right font-normal md:table-cell">Volume / liquidity</th>
-              <th className="px-4 py-2.5" />
+              <th className="hidden px-4 py-2.5 sm:table-cell" />
             </tr>
           </thead>
           <tbody className={loading ? "opacity-50" : ""}>
@@ -94,8 +94,8 @@ export default function PoolPicker() {
                 <td className="tabular hidden px-4 py-3 text-right text-ink-2 md:table-cell">
                   {p.tvlUsd > 0 ? (p.volume24hUsd / p.tvlUsd).toFixed(2) + "×" : "–"}
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`/pool/${p.address}`} className="rounded-lg bg-surface-2 px-3 py-1.5 text-xs hover:bg-line">
+                <td className="hidden px-4 py-3 text-right sm:table-cell">
+                  <Link href={`/pool/${p.address}`} className="whitespace-nowrap rounded-lg bg-surface-2 px-3 py-1.5 text-xs hover:bg-line">
                     Plan range →
                   </Link>
                 </td>
