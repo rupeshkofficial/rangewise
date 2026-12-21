@@ -14,7 +14,7 @@ RangeWise is an LP range planner for Orca Whirlpools on Solana. Pick a pool, a d
 It suggests tight, balanced and wide ranges sized to the pool's real volatility, compares the same range across every Orca pool for the pair, and opens the position from your wallet in one transaction.
 
 > Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
-> Live app: **https://rangewise-ebon.vercel.app** · Demo video: **https://youtu.be/OCYJt9W8SCg**
+> Live app: **https://rangewise-ebon.vercel.app** · Demo video: **https://youtu.be/OCYJt9W8SCg** · Write-up: **[What I learned building it](https://dev.to/rupeshkofficial/98-apr-still-behind-holding-what-i-learned-building-an-lp-range-planner-on-coingecko-solana-2214)**
 
 ![Planner for SOL/USDC](docs/planner.png)
 
