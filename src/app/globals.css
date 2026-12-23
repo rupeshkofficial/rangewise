@@ -108,3 +108,18 @@ input[type="range"] {
     scroll-behavior: smooth;
   }
 }
+
+/* Range Board ticker: a seamless loop (the list is rendered twice) */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker 60s linear infinite;
+}
+.ticker {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}

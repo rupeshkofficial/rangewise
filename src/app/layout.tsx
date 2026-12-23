@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { COINGECKO_URL } from "@/components/Attribution";
+import { Logo } from "@/components/Logo";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
@@ -26,13 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/70 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-              <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+              <Link href="/" aria-label="RangeWise home">
                 <Logo />
-                RangeWise
               </Link>
               <nav className="flex items-center gap-5 text-sm text-ink-2">
-                <Link href="/#how" className="hidden hover:text-ink sm:inline">How it works</Link>
-                <Link href="/methodology" className="hover:text-ink">Methodology</Link>
+                <Link href="/board" className="hover:text-ink">Range Board</Link>
+                <Link href="/#how" className="hidden hover:text-ink md:inline">How it works</Link>
+                <Link href="/methodology" className="hidden hover:text-ink sm:inline">Methodology</Link>
                 <Link href="/#pools" className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-ink transition hover:border-accent/60">
                   Plan a range
                 </Link>
@@ -57,14 +58,5 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Providers>
       </body>
     </html>
-  );
-}
-
-function Logo() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-      <rect x="2" y="7" width="20" height="10" rx="3" fill="#338ced" opacity="0.18" />
-      <path d="M2 15 L7 11 L11 13 L16 8 L22 10" fill="none" stroke="#338ced" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
