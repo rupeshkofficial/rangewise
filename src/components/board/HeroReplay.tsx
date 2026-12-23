@@ -82,7 +82,7 @@ export default function HeroReplay() {
             <div className="text-[11px] text-ink-3">Orca Whirlpool · range finder pick</div>
           </div>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full border border-line bg-bg/60 px-2.5 py-1 text-[11px] text-ink-2">
+        <span className="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-2">
           <span className="live-dot" aria-hidden />
           {done ? "Replayed last 7 days" : `Replaying day ${day} of 7`}
         </span>
@@ -108,19 +108,19 @@ export default function HeroReplay() {
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${hero.pair} price over the last 7 days against the chosen range`}>
           <defs>
             <linearGradient id="hr-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#338ced" stopOpacity="0.16" />
-              <stop offset="0.7" stopColor="#338ced" stopOpacity="0" />
+              <stop offset="0" stopColor="#2563eb" stopOpacity="0.16" />
+              <stop offset="0.7" stopColor="#2563eb" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <rect x={PAD.l} y={yU} width={W - PAD.l - PAD.r} height={yL - yU} fill="#338ced" opacity="0.14" rx="4" />
-          <line x1={PAD.l} x2={W - PAD.r} y1={yU} y2={yU} stroke="#338ced" strokeOpacity="0.6" strokeDasharray="4 4" />
-          <line x1={PAD.l} x2={W - PAD.r} y1={yL} y2={yL} stroke="#338ced" strokeOpacity="0.6" strokeDasharray="4 4" />
+          <rect x={PAD.l} y={yU} width={W - PAD.l - PAD.r} height={yL - yU} fill="#2563eb" opacity="0.14" rx="4" />
+          <line x1={PAD.l} x2={W - PAD.r} y1={yU} y2={yU} stroke="#2563eb" strokeOpacity="0.6" strokeDasharray="4 4" />
+          <line x1={PAD.l} x2={W - PAD.r} y1={yL} y2={yL} stroke="#2563eb" strokeOpacity="0.6" strokeDasharray="4 4" />
           <text x={W - PAD.r + 6} y={yU + 4} className="fill-ink-2 text-[11px]">{`+${hero.upperPct.toFixed(1)}%`}</text>
           <text x={W - PAD.r + 6} y={yL + 4} className="fill-ink-2 text-[11px]">{`${hero.lowerPct.toFixed(1)}%`}</text>
           <path d={area} fill="url(#hr-area)" />
-          <path d={path} fill="none" stroke="#e8eaf0" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-          <circle cx={geo.x(at)} cy={geo.y(p.price)} r="9" fill={p.inRange ? "#0aac23" : "#fbb315"} opacity="0.2" />
-          <circle cx={geo.x(at)} cy={geo.y(p.price)} r="4" fill={p.inRange ? "#0aac23" : "#fbb315"} stroke="#12151c" strokeWidth="2" />
+          <path d={path} fill="none" stroke="#0c0e13" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <circle cx={geo.x(at)} cy={geo.y(p.price)} r="9" fill={p.inRange ? "#15803d" : "#b45309"} opacity="0.2" />
+          <circle cx={geo.x(at)} cy={geo.y(p.price)} r="4" fill={p.inRange ? "#15803d" : "#b45309"} stroke="#fff" strokeWidth="2" />
         </svg>
       </div>
 
@@ -143,8 +143,8 @@ export default function HeroReplay() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(51,140,237,0.28),transparent)] blur-2xl" aria-hidden />
-      <div className="card overflow-hidden shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">{children}</div>
+      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.16),transparent)] blur-2xl" aria-hidden />
+      <div className="card overflow-hidden shadow-[0_30px_70px_-30px_rgba(12,14,19,0.28)]">{children}</div>
     </div>
   );
 }

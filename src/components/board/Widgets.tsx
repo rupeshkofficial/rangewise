@@ -8,7 +8,7 @@ import { CoinGeckoLink } from "../Attribution";
 import TokenPair from "../TokenPair";
 import { beatTone, useBoard } from "./useBoard";
 
-export function Sparkline({ data, width = 96, height = 28, color = "#9aa3b2" }: { data: number[]; width?: number; height?: number; color?: string }) {
+export function Sparkline({ data, width = 96, height = 28, color = "#8a8f9b" }: { data: number[]; width?: number; height?: number; color?: string }) {
   if (data.length < 2) return null;
   const lo = Math.min(...data);
   const hi = Math.max(...data);

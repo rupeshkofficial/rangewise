@@ -13,6 +13,11 @@ RangeWise is an LP range planner for Orca Whirlpools on Solana. Pick a pool, a d
 
 It suggests tight, balanced and wide ranges sized to the pool's real volatility, compares the same range across every Orca pool for the pair, and opens the position from your wallet in one transaction.
 
+**New since the hackathon:**
+- **[Range Board](https://rangewise-ebon.vercel.app/board):** every 30 minutes RangeWise scans the top Orca pools, runs the range finder on each across every past week (about 1,900 ranges and 67,000 past weeks per scan, with 27,000 LP positions verified on Solana), and ranks where providing liquidity is working and where to just hold. It also flags this week's APR traps.
+- **[My positions](https://rangewise-ebon.vercel.app/positions):** connect a wallet (or paste any address) to see every Orca position it holds, on mainnet or devnet. Each one shows whether it's in range, near the edge or earning nothing, what it holds now, and a one-click replay of its range on real history.
+- A redesigned, light interface with a live replay of the best range on the home page.
+
 > Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
 > Live app: **https://rangewise-ebon.vercel.app** · Demo video: **https://youtu.be/OCYJt9W8SCg** · Write-up: **[What I learned building it](https://dev.to/rupeshkofficial/98-apr-still-behind-holding-what-i-learned-building-an-lp-range-planner-on-coingecko-solana-2214)**
 
@@ -24,9 +29,11 @@ New and part-time liquidity providers who see "136% APR" on a pool page and depo
 
 ## Screenshots
 
-| Pick a pool | Replay, verdict and risk |
+| Home: live replay of the best range | Range Board |
 | --- | --- |
-| ![Home](docs/home.png) | ![BONK/SOL planner](docs/bonk.png) |
+| ![Home](docs/home.png) | ![Range Board](docs/board.png) |
+
+![BONK/SOL planner: replay, verdict and risk](docs/bonk.png)
 
 **Range finder** (SOL/WETH): 100 ranges replayed across every past 7-day window; the star marks the most robust one.
 

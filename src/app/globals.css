@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
-/* RangeWise is dark-only: a trading tool read for long sessions. */
+/* RangeWise: a light, calm product surface. Status colours always ship with an icon + label. */
 :root {
-  color-scheme: dark;
-  --bg: #0b0d12;
-  --surface-1: #12151c;
-  --surface-2: #181c25;
-  --border: #232838;
-  --grid: #1f2430;
-  --text-primary: #e8eaf0;
-  --text-secondary: #9aa3b2;
-  --text-muted: #6b7385;
-  /* Series (validated on #12151c, all checks pass) */
-  --series-lp: #338ced;
-  --series-hodl: #e76624;
+  color-scheme: light;
+  --bg: #f6f6f3;
+  --surface-1: #ffffff;
+  --surface-2: #f2f3f5;
+  --border: #e4e5e9;
+  --grid: #eceef1;
+  --text-primary: #0c0e13;
+  --text-secondary: #535967;
+  --text-muted: #8a8f9b;
+  /* Series: blue-600 / orange-600, a CVD-safe pair with >=3:1 contrast on white */
+  --series-lp: #2563eb;
+  --series-hodl: #ea580c;
   /* Diverging pair for "beat holding" vs "lost to holding" */
-  --pos: #338ced;
-  --neg: #eb6263;
-  /* Status (always paired with an icon + label) */
-  --good: #0aac23;
-  --warning: #fbb315;
-  --critical: #dc3c3d;
-  --accent: #338ced;
+  --pos: #2563eb;
+  --neg: #dc2626;
+  /* Status (text-safe on white) */
+  --good: #15803d;
+  --warning: #b45309;
+  --critical: #dc2626;
+  --accent: #2563eb;
 }
 
 @theme inline {
@@ -40,16 +40,16 @@
   --color-hodl: var(--series-hodl);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-hand: var(--font-caveat);
 }
 
 body {
   background-color: var(--bg);
-  /* A quiet blue glow at the top of every page, fixed so long pages stay calm */
+  /* Soft colour wash at the top, like morning light on paper */
   background-image:
-    radial-gradient(1100px 520px at 50% -180px, rgba(51, 140, 237, 0.16), transparent 70%),
-    radial-gradient(700px 400px at 85% -120px, rgba(10, 172, 35, 0.06), transparent 70%);
+    radial-gradient(900px 480px at 18% -120px, rgba(37, 99, 235, 0.10), transparent 70%),
+    radial-gradient(800px 420px at 85% -80px, rgba(16, 185, 129, 0.08), transparent 70%);
   background-repeat: no-repeat;
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -65,9 +65,10 @@ body {
 
 /* Cards: a hairline top highlight gives depth on the dark surface */
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 120px), var(--surface-1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(12, 14, 19, 0.04), 0 8px 24px -12px rgba(12, 14, 19, 0.08);
 }
 
 @keyframes pulse-dot {
@@ -79,7 +80,7 @@ body {
   height: 6px;
   border-radius: 9999px;
   background: var(--good);
-  box-shadow: 0 0 0 3px rgba(10, 172, 35, 0.18);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
   animation: pulse-dot 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {

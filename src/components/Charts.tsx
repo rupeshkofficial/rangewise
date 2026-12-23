@@ -21,15 +21,15 @@ import type { SeriesPoint } from "@/lib/backtest";
 import { dateShort, dateTime, pct, price as fmtPrice, priceAxis, usd } from "@/lib/format";
 
 const C = {
-  grid: "#1f2430",
-  axis: "#6b7385",
-  ink: "#e8eaf0",
-  ink2: "#9aa3b2",
-  lp: "#338ced",
-  hodl: "#e76624",
-  pos: "#338ced",
-  neg: "#eb6263",
-  surface: "#12151c",
+  grid: "#eceef1",
+  axis: "#8a8f9b",
+  ink: "#0c0e13",
+  ink2: "#535967",
+  lp: "#2563eb",
+  hodl: "#ea580c",
+  pos: "#2563eb",
+  neg: "#dc2626",
+  surface: "#ffffff",
 };
 
 /** Round tick values (1, 2, 2.5, 5 × 10^n steps) covering [lo, hi]. */

@@ -50,6 +50,8 @@ export interface HeroReplay {
   timeInRangePct: number;
   beatHodlPct: number;
   windows: number;
+  /** The range finder grid for this pool: % of past weeks each range beat holding (rows: lower bound, cols: upper bound). */
+  grid: { lowers: number[]; uppers: number[]; beat: (number | null)[][]; best: [number, number] };
 }
 
 export interface Board {
@@ -159,7 +161,8 @@ async function analyse(address: string): Promise<{ row: BoardRow; hero: HeroRepl
       netVsHodlPct: last.netVsHodlPct,
       timeInRangePct: last.timeInRangePct,
     },
-    aprTrap: last.feeAprPct > 30 && last.netVsHodlUsd < 0,
+    // A trap: fees looked strong, yet the range still ended clearly behind holding (> $2 on $1,000).
+    aprTrap: last.feeAprPct > 30 && last.netVsHodlUsd < -2,
     balanced: {
       lowerPct: bal.lowerPct,
       upperPct: bal.upperPct,
@@ -208,6 +211,12 @@ async function analyse(address: string): Promise<{ row: BoardRow; hero: HeroRepl
         timeInRangePct: r.timeInRangePct,
         beatHodlPct: top.cell.beatHodlPct,
         windows: roll.windows,
+        grid: {
+          lowers: grid.lowers.map((x) => Number(x.toFixed(1))),
+          uppers: grid.uppers.map((x) => Number(x.toFixed(1))),
+          beat: grid.cells.map((r) => r.map((c) => (c ? Math.round(c.beatHodlPct) : null))),
+          best: [top.cell.i, top.cell.j],
+        },
       };
     }
   }

@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { pct } from "@/lib/format";
 import { type GridCell, type GridMetric, type RangeGrid, robustBest } from "@/lib/rangeGrid";
 
-const POS = "#338ced"; // beat holding
-const NEG = "#eb6263"; // lost to holding
-const MID = "#1b2029"; // neutral midpoint (between surface-1 and surface-2)
+const POS = "#2563eb"; // beat holding
+const NEG = "#dc2626"; // lost to holding
+const MID = "#f2f3f5"; // neutral midpoint (surface-2)
 
 /** Diverging fill: neutral at the midpoint, deeper blue/red further away. Capped so text stays readable. */
 function fill(t: number): string {
@@ -152,12 +152,12 @@ export default function RangeFinder({
                         onFocus={() => setHover(c)}
                         onClick={() => onPick(c.lowerPct, c.upperPct)}
                         aria-label={`Range ${pct(c.lowerPct, 1)} to ${pct(c.upperPct, 1, true)}: beat holding in ${pct(c.beatHodlPct, 0)} of windows, typical ${pct(c.medianNetVsHodlPct, 2, true)} vs holding`}
-                        className={`tabular relative flex aspect-[4/3] items-center justify-center rounded-[4px] text-[10px] text-ink outline-none transition hover:ring-2 hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink ${
+                        className={`tabular relative flex aspect-[4/3] items-center justify-center rounded-[4px] text-[10px] outline-none transition hover:ring-2 hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink ${
                           isBest ? "ring-2 ring-accent" : isNear ? "ring-1 ring-ink-2" : ""
                         }`}
-                        style={{ background: fill(t(c)) }}
+                        style={{ background: fill(t(c)), color: Math.abs(t(c)) > 0.5 ? "#fff" : "var(--text-primary)" }}
                       >
-                        {isBest && <span className="absolute left-0.5 top-0 text-[9px] text-ink">★</span>}
+                        {isBest && <span className="absolute left-0.5 top-0 text-[9px]">★</span>}
                         {fmtMetric(c, metric)}
                       </button>
                     );
