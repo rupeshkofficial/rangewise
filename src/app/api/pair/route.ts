@@ -1,5 +1,5 @@
 import { loadPairPools } from "@/lib/poolBundle";
-import { errorResponse, isAddress } from "@/lib/http";
+import { errorResponse, isAddress, publicHeaders } from "@/lib/http";
 
 // GET /api/pair?a=<mintA>&b=<mintB> -> every pool for the pair across Solana DEXes
 export async function GET(req: Request) {
@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   if (!isAddress(a) || !isAddress(b)) return Response.json({ error: "Invalid mint" }, { status: 400 });
   try {
     const pools = await loadPairPools(a, b);
-    return Response.json({ pools }, { headers: { "cache-control": "public, s-maxage=600, stale-while-revalidate=86400" } });
+    return Response.json({ pools }, { headers: publicHeaders(600) });
   } catch (e) {
     return errorResponse(e);
   }

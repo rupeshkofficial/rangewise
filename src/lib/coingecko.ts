@@ -1,7 +1,26 @@
 // Server-side CoinGecko API client. The API key never leaves the server.
 import "server-only";
 
-const BASE = "https://pro-api.coingecko.com/api/v3";
+// Two plans are supported. A paid key (COINGECKO_API_KEY) uses the Pro API; a free Demo key
+// (COINGECKO_DEMO_API_KEY) uses the public API with the same on-chain endpoints but a monthly cap,
+// so callers cache longer on Demo (see cacheScale()).
+type Plan = { base: string; header: string; key: string; name: "pro" | "demo" };
+
+function plan(): Plan | null {
+  const pro = process.env.COINGECKO_API_KEY;
+  if (pro) return { base: "https://pro-api.coingecko.com/api/v3", header: "x-cg-pro-api-key", key: pro, name: "pro" };
+  const demo = process.env.COINGECKO_DEMO_API_KEY;
+  if (demo) return { base: "https://api.coingecko.com/api/v3", header: "x-cg-demo-api-key", key: demo, name: "demo" };
+  return null;
+}
+
+/** True when running on the free Demo plan (10,000 calls a month): cache everything longer. */
+export function isDemoPlan(): boolean {
+  return plan()?.name === "demo";
+}
+
+/** Multiplier for cache lifetimes: 1 on Pro, 6 on Demo. */
+const cacheScale = () => (isDemoPlan() ? 6 : 1);
 
 export class CoinGeckoError extends Error {
   constructor(public status: number, message: string) {
@@ -29,7 +48,7 @@ async function cg<T>(path: string, ttlSeconds: number): Promise<T> {
       throw e;
     },
   );
-  memo.set(path, { until: Date.now() + ttlSeconds * 1000, value });
+  memo.set(path, { until: Date.now() + ttlSeconds * cacheScale() * 1000, value });
   if (memo.size > 500) memo.delete(memo.keys().next().value!);
   return value;
 }
@@ -47,10 +66,10 @@ async function fetchWithRetry<T>(path: string): Promise<T> {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
-  const key = process.env.COINGECKO_API_KEY;
-  if (!key) throw new CoinGeckoError(500, "COINGECKO_API_KEY is not set on the server");
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { "x-cg-pro-api-key": key, accept: "application/json" },
+  const p = plan();
+  if (!p) throw new CoinGeckoError(500, "Set COINGECKO_API_KEY (paid) or COINGECKO_DEMO_API_KEY (free) on the server");
+  const res = await fetch(`${p.base}${path}`, {
+    headers: { [p.header]: p.key, accept: "application/json" },
     cache: "no-store",
     signal: AbortSignal.timeout(9000),
   });

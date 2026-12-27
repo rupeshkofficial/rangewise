@@ -2,16 +2,17 @@
 // so the home page can show where providing liquidity is working today and where holding wins.
 import "server-only";
 import { fillHourlyGaps, rollingWindows, runBacktest, suggestRanges, verdictFor, type Verdict } from "./backtest";
-import { getTopOrcaPools } from "./coingecko";
+import { getTopOrcaPools, isDemoPlan } from "./coingecko";
 import { loadPoolBundle } from "./poolBundle";
 import { GRID_SIGMAS, holdSigma, rangeGrid, robustBest } from "./rangeGrid";
 
 export const BOARD_HOLD_DAYS = 7;
 const DEPOSIT = 1000;
-const MAX_POOLS = 20;
+// The free Demo plan has a monthly call cap: scan fewer pools, less often.
+const maxPools = () => (isDemoPlan() ? 12 : 20);
 const MIN_TVL = 100_000;
 const CONCURRENCY = 3;
-const TTL_MS = 20 * 60 * 1000;
+const ttlMs = () => (isDemoPlan() ? 6 * 60 : 20) * 60 * 1000;
 
 export interface BoardRow {
   address: string;
@@ -66,7 +67,7 @@ let memo: { at: number; value: Board } | null = null;
 let inflight: Promise<Board> | null = null;
 
 export async function getBoard(): Promise<Board> {
-  if (memo && Date.now() - memo.at < TTL_MS) return memo.value;
+  if (memo && Date.now() - memo.at < ttlMs()) return memo.value;
   if (!inflight) {
     inflight = scan()
       .then((value) => {
@@ -83,7 +84,7 @@ export async function getBoard(): Promise<Board> {
 }
 
 async function scan(): Promise<Board> {
-  const pools = (await getTopOrcaPools(1)).filter((p) => p.tvlUsd >= MIN_TVL).slice(0, MAX_POOLS);
+  const pools = (await getTopOrcaPools(1)).filter((p) => p.tvlUsd >= MIN_TVL).slice(0, maxPools());
   const rows: BoardRow[] = [];
   const heroes: Array<{ row: BoardRow; hero: HeroReplay }> = [];
   let windowsReplayed = 0;

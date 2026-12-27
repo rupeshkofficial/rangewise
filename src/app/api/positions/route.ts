@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!cluster) return Response.json({ error: "cluster must be mainnet or devnet" }, { status: 400 });
   try {
     const positions = await loadPositions(owner, cluster);
-    return Response.json({ owner, cluster, positions }, { headers: { "cache-control": "public, s-maxage=30, stale-while-revalidate=120" } });
+    return Response.json({ owner, cluster, positions }, { headers: { "cache-control": "public, s-maxage=30, stale-while-revalidate=120", "access-control-allow-origin": "*" } });
   } catch (e) {
     return errorResponse(e);
   }

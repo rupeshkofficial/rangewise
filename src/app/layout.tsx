@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { COINGECKO_URL } from "@/components/Attribution";
@@ -81,6 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </footer>
         </Providers>
+        {/* Privacy-friendly page-view counts (no cookies); enable "Web Analytics" in the Vercel project */}
+        <Analytics />
       </body>
     </html>
   );

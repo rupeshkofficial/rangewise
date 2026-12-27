@@ -49,6 +49,28 @@ export default function PositionsView() {
     }
   }, []);
 
+  // Shareable links: /positions?owner=<wallet>&cluster=devnet
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const o = q.get("owner");
+    const c = q.get("cluster");
+    const t = setTimeout(() => {
+      if (c === "devnet" || c === "mainnet") setCluster(c);
+      if (o && ADDRESS.test(o)) {
+        setOwner(o);
+        setInput(o);
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Keep the address bar in sync so the view can be shared.
+  useEffect(() => {
+    if (!activeOwner) return;
+    const url = `/positions?owner=${activeOwner}${cluster === "devnet" ? "&cluster=devnet" : ""}`;
+    window.history.replaceState(null, "", url);
+  }, [activeOwner, cluster]);
+
   useEffect(() => {
     if (!activeOwner) return;
     const t = setTimeout(() => load(activeOwner, cluster), 0);
