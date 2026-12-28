@@ -162,9 +162,9 @@ export default function Planner() {
 
       <SectionNav />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[320px_1fr]">
+      <div className="mt-3 grid gap-8 lg:grid-cols-[320px_1fr]">
         {/* Controls stay in view while the results scroll past. */}
-        <aside className="space-y-4 lg:sticky lg:top-[136px] lg:max-h-[calc(100vh-148px)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
+        <aside className="space-y-4 lg:sticky lg:top-[150px] lg:max-h-[calc(100vh-162px)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:thin]">
           <Card title="Your position">
             <label className="block text-xs text-ink-2" htmlFor="deposit">Deposit (USD)</label>
             <input
@@ -358,7 +358,7 @@ function SectionNav() {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (hit) setActive(hit.target.id);
       },
-      { rootMargin: "-150px 0px -60% 0px" },
+      { rootMargin: "-165px 0px -60% 0px" },
     );
     SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);
@@ -367,10 +367,9 @@ function SectionNav() {
     return () => obs.disconnect();
   }, []);
   return (
-    <nav
-      aria-label="Planner sections"
-      className="sticky top-[74px] z-20 mt-6 rounded-xl border border-line bg-surface-1/85 px-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-surface-1/75"
-    >
+    // The frosted strip behind the menu hides content scrolling underneath, edge to edge.
+    <div className="sticky top-[74px] z-20 -mx-4 mt-5 bg-bg/95 px-4 pb-3 pt-1 backdrop-blur-md supports-[backdrop-filter]:bg-bg/90">
+    <nav aria-label="Planner sections" className="rounded-xl border border-line bg-surface-1 px-2 shadow-sm">
       <ul className="flex gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">
         {SECTIONS.map((s) => (
           <li key={s.id}>
@@ -387,6 +386,7 @@ function SectionNav() {
         ))}
       </ul>
     </nav>
+    </div>
   );
 }
 
@@ -404,7 +404,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-36 space-y-4" aria-labelledby={`${id}-h`}>
+    <section id={id} className="scroll-mt-40 space-y-4" aria-labelledby={`${id}-h`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
         <h2 id={`${id}-h`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <span className="h-4 w-1 rounded-full bg-accent" aria-hidden />

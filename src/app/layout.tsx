@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Providers>
-          <header className="sticky top-3 z-40 px-3">
+          <header className="sticky top-0 z-40 bg-bg/95 px-3 pb-2 pt-3 backdrop-blur-md supports-[backdrop-filter]:bg-bg/90">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border border-line bg-surface-1/80 py-2 pl-4 pr-2 shadow-[0_1px_2px_rgba(12,14,19,0.04),0_8px_24px_-12px_rgba(12,14,19,0.12)] backdrop-blur-md">
               <Link href="/" aria-label="RangeWise home">
                 <Logo />
