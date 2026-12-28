@@ -1,17 +1,31 @@
 // Server-side CoinGecko API client. The API key never leaves the server.
 import "server-only";
 
-// Two plans are supported. A paid key (COINGECKO_API_KEY) uses the Pro API; a free Demo key
-// (COINGECKO_DEMO_API_KEY) uses the public API with the same on-chain endpoints but a monthly cap,
-// so callers cache longer on Demo (see cacheScale()).
-type Plan = { base: string; header: string; key: string; name: "pro" | "demo" };
+// Two plans are supported: a paid key uses the Pro API, a free Demo key uses the public API
+// (same on-chain endpoints, but a monthly cap, so callers cache longer on Demo; see cacheScale()).
+// The plan is detected from CoinGecko's own answer, so a key works whichever variable it is in:
+// COINGECKO_API_KEY (paid, preferred) or COINGECKO_DEMO_API_KEY (free, also the fallback when
+// the paid key stops working, e.g. after it expires).
+type Kind = "pro" | "demo";
+type Plan = { base: string; header: string; key: string; name: Kind };
+
+const ENDPOINT: Record<Kind, { base: string; header: string }> = {
+  pro: { base: "https://pro-api.coingecko.com/api/v3", header: "x-cg-pro-api-key" },
+  demo: { base: "https://api.coingecko.com/api/v3", header: "x-cg-demo-api-key" },
+};
+/** What CoinGecko told us each key really is. */
+const detected = new Map<string, Kind>();
+/** Keys CoinGecko rejected (expired or revoked). */
+const rejected = new Set<string>();
 
 function plan(): Plan | null {
-  const pro = process.env.COINGECKO_API_KEY;
-  if (pro) return { base: "https://pro-api.coingecko.com/api/v3", header: "x-cg-pro-api-key", key: pro, name: "pro" };
-  const demo = process.env.COINGECKO_DEMO_API_KEY;
-  if (demo) return { base: "https://api.coingecko.com/api/v3", header: "x-cg-demo-api-key", key: demo, name: "demo" };
-  return null;
+  const candidates: Array<{ key: string; guess: Kind }> = [];
+  if (process.env.COINGECKO_API_KEY) candidates.push({ key: process.env.COINGECKO_API_KEY.trim(), guess: "pro" });
+  if (process.env.COINGECKO_DEMO_API_KEY) candidates.push({ key: process.env.COINGECKO_DEMO_API_KEY.trim(), guess: "demo" });
+  const c = candidates.find((x) => !rejected.has(x.key)) ?? candidates[0];
+  if (!c) return null;
+  const name = detected.get(c.key) ?? c.guess;
+  return { ...ENDPOINT[name], key: c.key, name };
 }
 
 /** True when running on the free Demo plan (10,000 calls a month): cache everything longer. */
@@ -66,6 +80,10 @@ async function fetchWithRetry<T>(path: string): Promise<T> {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
+  return request<T>(path, 0);
+}
+
+async function request<T>(path: string, attempt: number): Promise<T> {
   const p = plan();
   if (!p) throw new CoinGeckoError(500, "Set COINGECKO_API_KEY (paid) or COINGECKO_DEMO_API_KEY (free) on the server");
   const res = await fetch(`${p.base}${path}`, {
@@ -74,6 +92,24 @@ async function fetchJson<T>(path: string): Promise<T> {
     signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    if (attempt < 2) {
+      // A Demo key sent to the Pro API (or the reverse) gets a 400 that names the right plan.
+      if (res.status === 400 && /using (a )?demo api key/i.test(body)) {
+        detected.set(p.key, "demo");
+        return request<T>(path, attempt + 1);
+      }
+      if (res.status === 400 && /using (a )?pro api key/i.test(body)) {
+        detected.set(p.key, "pro");
+        return request<T>(path, attempt + 1);
+      }
+      // An expired or revoked key: fall back to the other key if there is one.
+      if ((res.status === 401 || res.status === 403) && !rejected.has(p.key)) {
+        rejected.add(p.key);
+        const next = plan();
+        if (next && next.key !== p.key) return request<T>(path, attempt + 1);
+      }
+    }
     throw new CoinGeckoError(res.status, `CoinGecko ${res.status} for ${path.split("?")[0]}`);
   }
   return res.json() as Promise<T>;
