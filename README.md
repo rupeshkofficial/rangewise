@@ -171,6 +171,7 @@ RangeWise was built from 9 December 2026 for **Long Tail: a CoinGecko API Hackat
 - Dec 11, 2026: [The rebuilt liquidity curve matches all 17,280 SOL/USDC positions to 0.000%](https://x.com/rupeshk_kr/status/2131307055478948156)
 - Dec 12, 2026: [SOL/USDC paid 112% APR last week, but no range beat holding most weeks](https://x.com/rupeshk_kr/status/2131668208935641215)
 - Dec 13, 2026: [Shipped: redesigned app and the 3-minute demo video](https://x.com/rupeshk_kr/status/2132118985445609667)
+- Dec 28, 2026: [Range Board and My positions: SOL/ZEC paid 99% APR last week, and LPs still ended $34 behind holding](https://x.com/rupeshk_kr/status/2137518871129260061)
 
 ## Contributing and security
 
