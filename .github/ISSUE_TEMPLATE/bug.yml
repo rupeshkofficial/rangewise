@@ -1,0 +1,22 @@
+name: Bug report
+description: A number looks wrong, a page breaks, or something doesn't load.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page link
+      description: Planner links keep your range in the URL, so paste the full link.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / wallet

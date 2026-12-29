@@ -23,6 +23,7 @@ import OpenPosition from "./OpenPosition";
 import RangeFinder from "./RangeFinder";
 import RiskPanel from "./RiskPanel";
 import TokenPair from "./TokenPair";
+import ShareBar from "./ShareBar";
 import VerificationPanel from "./VerificationPanel";
 
 const HOLD_OPTIONS = [3, 7, 14, 30];
@@ -241,6 +242,14 @@ export default function Planner() {
             source={<Source what="Hourly prices, volume and token security data provided by" extra=". Liquidity and fee tier read from the Whirlpool on Solana." />}
           >
             <VerdictBanner verdict={verdict.verdict} headline={verdict.headline} />
+            <ShareBar
+              path={`/pool/${address}?usd=${deposit}&lo=${lo.toFixed(2)}&hi=${hi.toFixed(2)}&days=${holdChoice}`}
+              text={
+                rolling
+                  ? `I replayed a ${pct(lo, 1)} / ${pct(hi, 1, true)} ${pair} range on Orca: providing liquidity beat just holding in ${rolling.beatHodlPct.toFixed(0)}% of the past ${rolling.windows} ${holdDays}-day windows. Check a range before you deposit:`
+                  : `Replaying a ${pair} LP range on Orca before depositing:`
+              }
+            />
             {result && (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <Stat label="Fees earned" value={usd(result.feesUsd)} sub={`${pct(result.feeAprPct, 0)} APR`} />

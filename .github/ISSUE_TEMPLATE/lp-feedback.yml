@@ -1,0 +1,51 @@
+name: LP feedback
+description: You provide liquidity (or want to). Tell us what RangeWise got right, wrong, or is missing.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking two minutes. Every answer shapes what gets built next. No wallet addresses or keys needed.
+  - type: dropdown
+    id: experience
+    attributes:
+      label: How do you LP today?
+      options:
+        - I LP on Orca regularly
+        - I LP on another Solana DEX (Raydium, Meteora, ...)
+        - I tried LPing once or twice
+        - I haven't LPed yet
+    validations:
+      required: true
+  - type: dropdown
+    id: used
+    attributes:
+      label: Which part did you use?
+      multiple: true
+      options:
+        - Range Board
+        - Pool planner / range finder
+        - My positions
+        - Public API
+  - type: dropdown
+    id: decision
+    attributes:
+      label: Did it change a decision?
+      options:
+        - Yes, I picked a different range
+        - Yes, I decided to hold instead
+        - No, it confirmed what I planned
+        - No, I didn't trust the numbers
+        - Not yet
+  - type: textarea
+    id: missing
+    attributes:
+      label: What's missing or wrong?
+      description: Alerts, another DEX, real fee history, a confusing number... anything.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: X / Telegram handle (optional)
+      description: Only if you're happy to be asked a follow-up question.

@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <span className="live-dot" aria-hidden /> Live on Solana mainnet
                 </p>
               </div>
-              <FooterCol title="Product" links={[["Range Board", "/board"], ["Plan a range", "/#pools"], ["My positions", "/positions"]]} />
+              <FooterCol title="Product" links={[["Range Board", "/board"], ["Plan a range", "/#pools"], ["My positions", "/positions"], ["Send feedback", "https://github.com/rupeshkofficial/rangewise/issues/new?template=lp-feedback.yml"]]} />
               <FooterCol
                 title="Proof"
                 links={[
