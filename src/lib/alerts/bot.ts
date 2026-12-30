@@ -4,7 +4,7 @@ import { price as fmtPrice, shortAddr } from "../format";
 import { isAddress } from "../http";
 import { loadPositions, type OwnedPosition } from "../positions";
 import { type AlertEvent, diffPositions, type PositionNow } from "./diff";
-import { addWallet, getMemo, listChats, listWallets, MAX_WALLETS_PER_CHAT, removeWallet, setMemo } from "./store";
+import { addWallet, getMemo, listChats, listWallets, MAX_WALLETS_PER_CHAT, removeWallet, setMemo, storeUsable } from "./store";
 import { esc, sendMessage } from "./telegram";
 
 const SITE = "https://rangewise-ebon.vercel.app";
@@ -73,6 +73,7 @@ async function check(chat: number) {
 export async function handleCommand(chat: number, text: string) {
   const [rawCmd, arg = ""] = text.trim().split(/\s+/, 2);
   const cmd = rawCmd.toLowerCase().replace(/@\w+$/, "");
+  if (!storeUsable() && !(cmd === "/start" && !arg)) return sendMessage(chat, "Alerts are being set up. Please try again in a little while.");
   try {
     switch (cmd) {
       case "/start":
@@ -112,6 +113,7 @@ function alertText(wallet: string, { kind, position: p }: AlertEvent): string {
 
 /** One pass over every watched wallet. Each wallet is read once, however many chats watch it. */
 export async function runAlerts() {
+  if (!storeUsable()) return { chats: 0, wallets: 0, sent: 0, failed: 0, error: "store not configured" };
   const chats = await listChats();
   const cache = new Map<string, Promise<PositionNow[]>>();
   const read = (w: string) => {

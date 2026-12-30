@@ -2,10 +2,22 @@
 // Upstash Redis over its REST API (no client library). Without credentials (local dev) an in-memory map stands in.
 import "server-only";
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Vercel's Upstash integration may add a custom prefix (e.g. STORAGE_KV_REST_API_URL), so match on the suffix.
+const envBySuffix = (...suffixes: string[]) => {
+  for (const suffix of suffixes) {
+    const name = Object.keys(process.env).find((n) => n === suffix || n.endsWith(`_${suffix}`));
+    if (name && process.env[name]) return process.env[name];
+  }
+  return undefined;
+};
+const URL_ = envBySuffix("KV_REST_API_URL", "UPSTASH_REDIS_REST_URL");
+const TOKEN = envBySuffix("KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN");
 
 export const storeConfigured = () => !!(URL_ && TOKEN);
+/** In production the in-memory stand-in would lose subscriptions between requests, so it is refused. */
+export const storeUsable = () => storeConfigured() || process.env.NODE_ENV !== "production";
+/** Names (never values) of storage-looking env vars, to diagnose a missing connection. */
+export const storageEnvNames = () => Object.keys(process.env).filter((n) => /KV|REDIS|UPSTASH/i.test(n)).sort();
 
 type Cmd = (string | number)[];
 const mem = new Map<string, string | Set<string>>();
