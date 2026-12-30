@@ -10,12 +10,15 @@ RangeWise is free and open source. This roadmap is the plan for the next four mo
 | Dec 23, 2026 | Range Board: the engine runs across the top Orca pools every 30 minutes and flags APR traps. |
 | Dec 23, 2026 | My positions: any wallet's Orca positions, live status, and a one-click replay of each range. |
 | Dec 27, 2026 | Open-source hygiene: MIT license, unit tests and CI, docs, a free public API, support for CoinGecko's free plan. |
+| Dec 29, 2026 | Share a planner result on X, live Range Board link previews, an LP feedback form. |
+| Dec 30, 2026 | Milestone 1, first part: [@rualgbot](https://t.me/rualgbot) Telegram alerts when a watched position goes near the edge, out of range, or back in. One tap from My positions. |
 
 ## Next
 
 ### Milestone 1: Range alerts (month 1)
 LPs lose money while a position sits out of range and they don't notice.
-- Telegram bot: subscribe a wallet and get a message when any position goes near the edge or out of range, with a one-tap re-plan link.
+- ✅ Telegram bot ([@rualgbot](https://t.me/rualgbot)): subscribe a wallet and get a message when any position goes near the edge, out of range, or back in. Shipped Dec 30, 2026.
+- One-tap re-plan link in each alert: opens the planner at today's price with the range finder's suggestion.
 - Daily digest: position status, fees earned since opening, and how the range compares with holding.
 - **Done when:** the bot is public and documented, and alerts fire within 15 minutes of a position leaving its range.
 

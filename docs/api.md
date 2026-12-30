@@ -52,6 +52,10 @@ Every Solana pool for a token pair, across DEXes, for comparison.
 
 Every Orca position a wallet holds: range, status (`in`, `edge`, `out`), token amounts and value. Uses public chain data only.
 
+## Range alerts
+
+The Telegram bot [@rualgbot](https://t.me/rualgbot) is the user-facing side. `GET /api/alerts/run` runs one check over every watched wallet (a GitHub Actions schedule calls it every 10 minutes; it runs at most once per 4 minutes). `POST /api/telegram` is Telegram's webhook and only accepts requests carrying the bot's secret.
+
 ## Attribution
 
 Market data in these responses comes from [CoinGecko](https://www.coingecko.com/en/api). If you display it, credit CoinGecko next to it.

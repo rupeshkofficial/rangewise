@@ -50,7 +50,7 @@ interface PoolInfo {
   usdPerB: number | null;
 }
 
-async function poolInfo(conn: Connection, cluster: Cluster, addr: string): Promise<PoolInfo> {
+async function poolInfo(conn: Connection, cluster: Cluster, addr: string, market: boolean): Promise<PoolInfo> {
   const state = await fetchWhirlpool(conn, addr);
   const [decA, decB] = await Promise.all([decimals(conn, state.mintA), decimals(conn, state.mintB)]);
   const price = currentPrice(state, decA, decB);
@@ -65,7 +65,7 @@ async function poolInfo(conn: Connection, cluster: Cluster, addr: string): Promi
       tokenA = { symbol: k.a, image: null };
       tokenB = { symbol: k.b, image: null };
     }
-  } else {
+  } else if (market) {
     try {
       const s = await getPool(addr);
       const meta = (m: string) => (s.base?.address === m ? s.base : s.quote?.address === m ? s.quote : null);
@@ -84,7 +84,8 @@ async function poolInfo(conn: Connection, cluster: Cluster, addr: string): Promi
   return { state, decA, decB, price, tokenA, tokenB, usdPerB };
 }
 
-export async function loadPositions(owner: string, cluster: Cluster): Promise<OwnedPosition[]> {
+/** `market: false` skips CoinGecko (names and USD values): range status needs only Solana. */
+export async function loadPositions(owner: string, cluster: Cluster, { market = true }: { market?: boolean } = {}): Promise<OwnedPosition[]> {
   const rpc = createSolanaRpc(getRpcUrl(cluster));
   const deployment = cluster === "devnet" ? WhirlpoolDeployment.devnet : WhirlpoolDeployment.mainnet;
   const found = await fetchPositionsForOwner(rpc, address(owner), deployment);
@@ -94,7 +95,7 @@ export async function loadPositions(owner: string, cluster: Cluster): Promise<Ow
   const conn = new Connection(getRpcUrl(cluster), "confirmed");
   const pools = new Map<string, Promise<PoolInfo>>();
   const getInfo = (w: string) => {
-    if (!pools.has(w)) pools.set(w, poolInfo(conn, cluster, w));
+    if (!pools.has(w)) pools.set(w, poolInfo(conn, cluster, w, market));
     return pools.get(w)!;
   };
 

@@ -1,0 +1,15 @@
+name: Range alerts
+
+# Vercel's free plan runs crons once a day; GitHub runs this one every 10 minutes (best effort).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check watched positions
+        run: curl -fsS --max-time 300 https://rangewise-ebon.vercel.app/api/alerts/run

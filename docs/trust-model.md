@@ -9,6 +9,7 @@ What you have to trust when you use RangeWise, and what you can check yourself.
 | Transactions | Built with Orca's official `@orca-so/whirlpools` SDK, with slippage limits, signed only in your wallet. | Simulate first on devnet with the free test mode. |
 | Pool state | Read live from Solana. | Every pool page cross-checks the liquidity curve against the sum of all open positions (0.000% difference on SOL/USDC). |
 | Market data | CoinGecko hourly candles. | The latest close is compared with the on-chain price on every pool page. |
+| Alerts | The Telegram bot stores only your Telegram chat id, the wallet addresses you ask it to watch, and each position's last status (in Upstash Redis). It never asks for keys or signatures. `/stop` deletes your wallets. | `src/lib/alerts/`; the bot only reads public Solana data. |
 | Model | A replay of the past with stated assumptions (see [methodology.md](methodology.md)). | Unit tests in `tests/`; the Methodology page. |
 
 ## Known limitations

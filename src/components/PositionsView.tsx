@@ -167,6 +167,8 @@ export default function PositionsView() {
             <Stat k="Out of range" v={loading ? null : String(counts.out)} tone={counts.out ? "var(--critical)" : undefined} />
           </div>
 
+          {cluster === "mainnet" && !loading && <AlertsCta owner={activeOwner} />}
+
           {loading && (
             <div className="grid gap-4 md:grid-cols-2">
               {[0, 1].map((i) => (
@@ -202,6 +204,30 @@ export default function PositionsView() {
         Positions, ranges and amounts read from Solana with Orca&apos;s SDK. USD values from <CoinGeckoLink /> hourly prices. Uncollected fees
         aren&apos;t included.
       </p>
+    </div>
+  );
+}
+
+function AlertsCta({ owner }: { owner: string }) {
+  return (
+    <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-lg" aria-hidden>
+          🔔
+        </span>
+        <div>
+          <div className="font-semibold">Get a Telegram message when a position leaves its range</div>
+          <div className="text-sm text-ink-2">Free and read-only: no keys, no signatures. Checked about every 10 minutes.</div>
+        </div>
+      </div>
+      <a
+        href={`https://t.me/rualgbot?start=${owner}`}
+        target="_blank"
+        rel="noreferrer"
+        className="shrink-0 rounded-xl bg-[#229ED9] px-4 py-2.5 text-center text-sm font-medium text-white transition hover:brightness-110"
+      >
+        Alert me on Telegram
+      </a>
     </div>
   );
 }

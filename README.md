@@ -32,6 +32,7 @@ Most LPs have no way to check this before they deposit. RangeWise gives them tha
 | **Range finder** | 100 ranges, sized to the pool's volatility, each replayed on every past week. The star goes to the range whose neighbours also held up, so one lucky result can't win. |
 | **[Range Board](https://rangewise-ebon.vercel.app/board)** | Every 30 minutes, the engine runs across the top Orca pools (about 1,900 ranges and 67,000 past weeks per scan) and ranks where providing liquidity is working, where to just hold, and this week's APR traps. |
 | **[My positions](https://rangewise-ebon.vercel.app/positions)** | Connect a wallet or paste any address. See every Orca position it holds on mainnet or devnet: in range, near the edge or earning nothing, what it holds now, and a one-click replay of its range. Shareable links: `/positions?owner=<wallet>`. |
+| **[Range alerts](https://t.me/rualgbot)** | A Telegram bot, [@rualgbot](https://t.me/rualgbot): watch a wallet and get a message when any Orca position goes near the edge, out of range, or back in. One tap from My positions; read-only, no keys. |
 | **Open a position** | Open the planned range on Orca in one transaction from Phantom, Solflare or Backpack, built with Orca's official SDK. A free devnet mode lets anyone try the full flow with faucet SOL. |
 | **[Public API](docs/api.md)** | The board, pool data and positions as free, open JSON endpoints (CORS enabled) for other apps and bots. |
 
@@ -153,7 +154,7 @@ docs/                  architecture, methodology, API, trust model, roadmap
 
 | Milestone | What ships |
 | --- | --- |
-| 1. Range alerts | Telegram alerts when a position goes near the edge or out of range, with a one-tap re-plan link |
+| 1. Range alerts | ✅ Telegram alerts shipped ([@rualgbot](https://t.me/rualgbot)); next: a one-tap re-plan link and a daily digest |
 | 2. Real fees and P&L | Uncollected fees and each position's real result since opening against holding |
 | 3. More DEXes | Raydium CLMM and Meteora DLMM in the planner, Range Board and My positions |
 | 4. Open dataset and SDK | Daily liquidity snapshots as an open dataset; the engine as an npm package |
