@@ -7,7 +7,7 @@
 ![Solana mainnet](https://img.shields.io/badge/Solana-mainnet-14F195)
 ![Orca Whirlpools](https://img.shields.io/badge/Orca-Whirlpools-ffd15c)
 
-**[Live app](https://rangewise-ebon.vercel.app)** · **[Range Board](https://rangewise-ebon.vercel.app/board)** · **[My positions](https://rangewise-ebon.vercel.app/positions)** · **[Demo video](https://youtu.be/OCYJt9W8SCg)** · **[Docs](docs/)** · **[Public API](docs/api.md)**
+**[Live app](https://rangewise-ebon.vercel.app)** · **[Range Board](https://rangewise-ebon.vercel.app/board)** · **[My positions](https://rangewise-ebon.vercel.app/positions)** · **[Demo video (2 min)](https://youtu.be/aScfc9YzjWc)** · **[Docs](docs/)** · **[Public API](docs/api.md)**
 
 RangeWise is a free, open-source planner for concentrated-liquidity positions on Orca Whirlpools. It replays any price range hour by hour on real CoinGecko market data against the pool's actual liquidity on Solana, tests it across every past week, and tells you which range wins, or when to just hold.
 
@@ -171,7 +171,7 @@ RangeWise was built from 9 December 2026 for **Long Tail: a CoinGecko API Hackat
 - Dec 10, 2026: [Range finder: 100 ranges across every past week](https://x.com/rupeshk_kr/status/2130881144430481909)
 - Dec 11, 2026: [The rebuilt liquidity curve matches all 17,280 SOL/USDC positions to 0.000%](https://x.com/rupeshk_kr/status/2131307055478948156)
 - Dec 12, 2026: [SOL/USDC paid 112% APR last week, but no range beat holding most weeks](https://x.com/rupeshk_kr/status/2131668208935641215)
-- Dec 13, 2026: [Shipped: redesigned app and the 3-minute demo video](https://x.com/rupeshk_kr/status/2132118985445609667)
+- Dec 13, 2026: [Shipped: redesigned app and the 3-minute demo video](https://x.com/rupeshk_kr/status/2132118985445609667) ([hackathon video](https://youtu.be/OCYJt9W8SCg))
 - Dec 28, 2026: [Range Board and My positions: SOL/ZEC paid 99% APR last week, and LPs still ended $34 behind holding](https://x.com/rupeshk_kr/status/2137518871129260061)
 - Dec 30, 2026: [Telegram range alerts: @rualgbot messages you when an Orca position goes out of range](https://x.com/rupeshk_kr/status/2138152120612475052)
 
