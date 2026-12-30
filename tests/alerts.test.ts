@@ -3,6 +3,7 @@ import { diffPositions, type PositionNow } from "@/lib/alerts/diff";
 
 const pos = (mint: string, status: PositionNow["status"], pair = "SOL/USDC"): PositionNow => ({
   positionMint: mint,
+  whirlpool: "pool",
   pair,
   status,
   price: 150,

@@ -154,7 +154,7 @@ docs/                  architecture, methodology, API, trust model, roadmap
 
 | Milestone | What ships |
 | --- | --- |
-| 1. Range alerts | ✅ Telegram alerts shipped ([@rualgbot](https://t.me/rualgbot)); next: a one-tap re-plan link and a daily digest |
+| 1. Range alerts | ✅ Telegram alerts with one-tap re-plan links shipped ([@rualgbot](https://t.me/rualgbot)); next: a daily digest |
 | 2. Real fees and P&L | Uncollected fees and each position's real result since opening against holding |
 | 3. More DEXes | Raydium CLMM and Meteora DLMM in the planner, Range Board and My positions |
 | 4. Open dataset and SDK | Daily liquidity snapshots as an open dataset; the engine as an npm package |

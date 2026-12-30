@@ -4,6 +4,7 @@ import type { WalletMemo } from "./store";
 
 export interface PositionNow {
   positionMint: string;
+  whirlpool: string;
   pair: string;
   status: "in" | "edge" | "out";
   price: number;

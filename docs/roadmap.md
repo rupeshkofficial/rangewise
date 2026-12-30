@@ -18,7 +18,7 @@ RangeWise is free and open source. This roadmap is the plan for the next four mo
 ### Milestone 1: Range alerts (month 1)
 LPs lose money while a position sits out of range and they don't notice.
 - ✅ Telegram bot ([@rualgbot](https://t.me/rualgbot)): subscribe a wallet and get a message when any position goes near the edge, out of range, or back in. Shipped Dec 30, 2026.
-- One-tap re-plan link in each alert: opens the planner at today's price with the range finder's suggestion.
+- ✅ One-tap re-plan link in each alert: opens the planner at today's price with the range finder's suggestion. Shipped Dec 30, 2026.
 - Daily digest: position status, fees earned since opening, and how the range compares with holding.
 - **Done when:** the bot is public and documented, and alerts fire within 15 minutes of a position leaving its range.
 

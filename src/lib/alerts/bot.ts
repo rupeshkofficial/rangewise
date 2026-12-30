@@ -12,7 +12,7 @@ const ICON = { in: "✅", edge: "⚠️", out: "🔴" } as const;
 const LABEL = { in: "in range", edge: "near the edge", out: "out of range, earning nothing" } as const;
 
 const live = (ps: OwnedPosition[]): PositionNow[] =>
-  ps.filter((p) => !p.empty).map(({ positionMint, pair, status, price, lower, upper }) => ({ positionMint, pair, status, price, lower, upper }));
+  ps.filter((p) => !p.empty).map(({ positionMint, whirlpool, pair, status, price, lower, upper }) => ({ positionMint, whirlpool, pair, status, price, lower, upper }));
 
 /** Public RPCs drop the odd request: one retry before giving up. */
 async function readPositions(wallet: string, market = true): Promise<OwnedPosition[]> {
@@ -108,7 +108,11 @@ function alertText(wallet: string, { kind, position: p }: AlertEvent): string {
     edge: `⚠️ <b>${esc(p.pair)}</b> is near the edge of its range.`,
     back: `✅ <b>${esc(p.pair)}</b> is back in range and earning fees again.`,
   }[kind];
-  return `${head}\nRange ${fmtPrice(p.lower)} – ${fmtPrice(p.upper)} · price now ${fmtPrice(p.price)}\nWallet ${walletLink(wallet)}`;
+  const action =
+    kind === "back"
+      ? ""
+      : `\n👉 <a href="${SITE}/pool/${p.whirlpool}">Re-plan this pool at today's price</a> (range finder suggests a new range)`;
+  return `${head}\nRange ${fmtPrice(p.lower)} – ${fmtPrice(p.upper)} · price now ${fmtPrice(p.price)}\nWallet ${walletLink(wallet)}${action}`;
 }
 
 /** One pass over every watched wallet. Each wallet is read once, however many chats watch it. */
