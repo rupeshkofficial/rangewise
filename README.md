@@ -174,6 +174,7 @@ RangeWise was built from 9 December 2026 for **Long Tail: a CoinGecko API Hackat
 - Dec 13, 2026: [Shipped: redesigned app and the 3-minute demo video](https://x.com/rupeshk_kr/status/2132118985445609667) ([hackathon video](https://youtu.be/OCYJt9W8SCg))
 - Dec 28, 2026: [Range Board and My positions: SOL/ZEC paid 99% APR last week, and LPs still ended $34 behind holding](https://x.com/rupeshk_kr/status/2137518871129260061)
 - Dec 30, 2026: [Telegram range alerts: @rualgbot messages you when an Orca position goes out of range](https://x.com/rupeshk_kr/status/2138152120612475052)
+- Dec 30, 2026: [2-minute product demo: Range Board, range finder, My positions and Telegram alerts](https://x.com/rupeshk_kr/status/2138246458990342429)
 
 ## Contributing and security
 
